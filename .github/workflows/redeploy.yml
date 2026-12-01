@@ -71,7 +71,7 @@ jobs:
           fi
 
       - name: Install cosign
-        uses: sigstore/cosign-installer@v4.1.2
+        uses: sigstore/cosign-installer@v4.1.3
         with:
           # The same version that signed (deploy-prod.yml).
           cosign-release: v3.0.6

@@ -624,6 +624,34 @@ def test_managed_payments_is_asked_for_only_when_switched_on(
     assert "14 days" in message
 
 
+#: What Stripe refuses on a Checkout Session under Managed Payments (its
+#: Dashboard set-up page, read 2026-12-03).
+MANAGED_PAYMENTS_FORBIDS = {
+    "automatic_tax", "tax_id_collection", "payment_method_collection",
+    "payment_method_configuration", "payment_method_options", "payment_method_types",
+    "saved_payment_method_options", "customer_update", "shipping_address_collection",
+    "shipping_options"}
+MANAGED_PAYMENTS_FORBIDS_IN_SUBSCRIPTION = {
+    "default_tax_rates", "application_fee_percent", "on_behalf_of", "transfer_data",
+    "invoice_settings"}
+
+
+@pytest.mark.parametrize("returning", [False, True])
+def test_a_checkout_under_managed_payments_sends_nothing_stripe_refuses(
+        signed_in, subscription, paid_plan, monkeypatch, settings, returning):
+    settings.STRIPE_MANAGED_PAYMENTS = True
+    if returning:
+        subscription.stripe_customer_id = "cus_test"
+        subscription.save()
+    sent = _capture_checkout(monkeypatch)
+
+    signed_in.post(reverse("billing:checkout", args=["koi"]))
+
+    assert sent["managed_payments"] == {"enabled": True}
+    assert not MANAGED_PAYMENTS_FORBIDS & set(sent)
+    assert not MANAGED_PAYMENTS_FORBIDS_IN_SUBSCRIPTION & set(sent["subscription_data"])
+
+
 @pytest.mark.parametrize("returning", [False, True])
 def test_a_managed_payments_session_sends_nothing_stripe_forbids(
         signed_in, subscription, paid_plan, monkeypatch, settings, returning):

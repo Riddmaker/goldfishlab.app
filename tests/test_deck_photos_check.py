@@ -133,6 +133,27 @@ def test_a_run_that_read_no_card_is_not_counted(signed_in, owner, reads, give, s
     assert not PendingImport.objects.filter(owner=owner).exists()
 
 
+def test_photos_all_of_too_many_cards_say_so_and_cost_nothing(signed_in, owner, reads):
+    reads["give"] = photos.Reading(report=photos._resolve([]), photos=2, failed=[],
+                                   crowded=[1, 2])
+
+    response = signed_in.post(reverse("decks:photos"), {"photos": [_photo(), _photo()]})
+
+    assert response.status_code == 422
+    assert "too many cards at once" in response.content.decode()
+    assert quotas.used(owner, METRIC) == 0
+
+
+def test_the_check_page_names_the_photos_left_out(signed_in, owner):
+    reading = photos.Reading(report=photos._resolve([photos.Seen("Sol Ring", "Sol Ring", 1)]),
+                             photos=3, failed=[], crowded=[1, 3])
+
+    body = signed_in.get(photos.hold(owner, reading).get_absolute_url()).content.decode()
+
+    assert "data-photos-crowded" in body and "Photos 1, 3 show too many cards" in body
+    assert "data-photos-failed" not in body
+
+
 def test_a_file_that_is_not_a_photo_is_named_and_nothing_is_read(signed_in, owner, reads):
     gif = io.BytesIO()
     Image.new("RGB", (10, 10)).save(gif, "GIF")

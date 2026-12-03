@@ -16145,3 +16145,22 @@ msgstr "基本土地を数えています…"
 #: templates/decks/photos.html
 msgid "Almost a deck…"
 msgstr "もうすぐデッキです…"
+
+#: decks/photo_views.py
+msgid ""
+"These photos show too many cards at once to read their titles. Nothing was "
+"counted. Take fewer cards per photo, close enough that every title is sharp,"
+" and try again."
+msgstr ""
+"写真に一度に写っているカードが多すぎて、カード名を読み取れません。何もカウントしていません。1枚の写真に写すカードを減らし、カード名がはっきり読めるくらい近づいて、もう一度お試しください。"
+
+#: templates/decks/photos_check.html
+#, python-format
+msgid ""
+"Photo %(numbers)s shows too many cards to read their titles, so its cards "
+"were left out. Take it again with fewer cards per photo."
+msgid_plural ""
+"Photos %(numbers)s show too many cards to read their titles, so their cards "
+"were left out. Take them again with fewer cards per photo."
+msgstr[0] ""
+"写真%(numbers)sはカードが多すぎてカード名を読み取れないため、そのカードは除外しました。1枚の写真に写すカードを減らして撮り直してください。"

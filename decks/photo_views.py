@@ -47,6 +47,9 @@ NOT_READ = gettext_noop("The photos could not be read just now. Nothing was coun
 NOTHING_FOUND = gettext_noop("No card title could be read on these photos. Nothing was "
                              "counted. Lay the cards side by side with their titles in "
                              "the light, and try again.")
+CROWDED = gettext_noop("These photos show too many cards at once to read their titles. "
+                       "Nothing was counted. Take fewer cards per photo, close enough "
+                       "that every title is sharp, and try again.")
 
 NO_CONSENT = gettext_noop("Tick the box first: the photos are only sent once you agree.")
 TOO_LARGE = gettext_noop("The photos are larger than 30 MB together. Send fewer at a time, "
@@ -139,7 +142,8 @@ class PhotoUploadView(LoginRequiredMixin, View):
         _runs_today(request, count=True)
         if not reading.found_any:
             quotas.refund(request.user, _metric())
-            return self.page(request, gettext(NOTHING_FOUND), status=422)
+            crowded = len(reading.crowded) == reading.photos
+            return self.page(request, gettext(CROWDED if crowded else NOTHING_FOUND), status=422)
         try:
             held = photos.hold(request.user, reading)
         except Exception:

@@ -17,6 +17,15 @@
     {% endblocktranslate %}
     {% translate "Nothing is saved until you press “Save the deck”." %}
   </p>
+  {% if held.crowded %}
+    <p role="status" class="mt-3 max-w-2xl border-l-2 border-blood-600 pl-3 text-parchment-100" data-photos-crowded>
+      {% blocktranslate trimmed count count=held.crowded|length with numbers=held.crowded|join:", " %}
+        Photo {{ numbers }} shows too many cards to read their titles, so its cards were left out. Take it again with fewer cards per photo.
+      {% plural %}
+        Photos {{ numbers }} show too many cards to read their titles, so their cards were left out. Take them again with fewer cards per photo.
+      {% endblocktranslate %}
+    </p>
+  {% endif %}
   {% if held.failed %}
     <p role="status" class="mt-3 max-w-2xl border-l-2 border-blood-600 pl-3 text-parchment-100" data-photos-failed>
       {% blocktranslate trimmed count count=held.failed|length with numbers=held.failed|join:", " %}

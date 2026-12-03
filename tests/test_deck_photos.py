@@ -176,7 +176,7 @@ def test_one_tile_is_one_call_on_the_photo_model(settings, monkeypatch):
         return mistral.Completion('{"cards": []}', "a-vision-model", 1, 1)
     monkeypatch.setattr(mistral, "complete", complete)
 
-    assert photos.ask(b"jpeg") == []
+    assert photos.ask(b"jpeg") == photos.Answer([], None)
     assert seen["model_name"] == "a-vision-model"
     assert seen["retry"] is False and seen["timeout"] == photos.TIMEOUT_SECONDS
     assert seen["temperature"] == 0
@@ -189,6 +189,18 @@ def test_one_tile_is_one_call_on_the_photo_model(settings, monkeypatch):
                                      '{"cards": [1, {"name": 2}, {"name": "  "}]}'])
 def test_an_answer_not_shaped_as_asked_gives_nothing(content):
     assert photos.parse(content) == []
+
+
+@pytest.mark.parametrize(("content", "number"), [
+    ('{"visible": 24, "cards": []}', 24), ('{"visible": 0}', 0), ('{"cards": []}', None),
+    ('{"visible": "many"}', None), ('{"visible": -3}', None), ('{"visible": true}', None),
+    ('{"visible": 2.5}', None), ("[]", None), ("nope", None)])
+def test_the_cards_seen_are_a_count_or_nothing(content, number):
+    assert photos.visible(content) == number
+
+
+def test_the_model_is_asked_how_many_cards_it_sees():
+    assert '"visible"' in photos.PROMPT and "readable or not" in photos.PROMPT
 
 
 def test_an_answer_is_capped_and_counted_sanely():
@@ -205,13 +217,15 @@ def test_an_answer_is_capped_and_counted_sanely():
 
 @pytest.fixture
 def answers(monkeypatch):
-    """The model's reading per photo, by the photo's bytes; None fails it."""
-    given: dict[bytes, list | None] = {}
+    """The model's reading per tile, by the tile's bytes; None fails it, and
+    `(cards, visible)` says how many cards the tile showed."""
+    given: dict[bytes, list | tuple | None] = {}
 
     def ask(jpeg):
         if given[jpeg] is None:
             raise mistral.MistralError("down")
-        return [photos.Seen(*item) for item in given[jpeg]]
+        cards, shown = given[jpeg] if isinstance(given[jpeg], tuple) else (given[jpeg], None)
+        return photos.Answer([photos.Seen(*item) for item in cards], shown)
     monkeypatch.setattr(photos, "ask", ask)
     return given
 
@@ -318,6 +332,29 @@ def test_without_basic_lands_nothing_is_filled(catalogue, answers):
 
 
 @pytest.mark.django_db
+def test_a_photo_of_too_many_cards_is_left_out_and_named(catalogue, answers):
+    # Photo 1 from too far: the model names famous cards it cannot have read.
+    answers[b"far-a"] = ([("Black Lotus", "Black Lotus", 1)], photos.CROWDED + 10)
+    answers[b"far-b"] = None
+    answers[b"far-c"] = ([("Sol Ring", "Sol Ring", 1)], photos.CROWDED - 2)
+    answers[b"near-a"] = ([("Blood Artist", "Blood Artist", 1)], 40)
+    answers[b"near-b"] = ([("Swamp", "Swamp", 1)], photos.CROWDED + 5)
+
+    reading = photos.read([[b"far-a", b"far-b", b"far-c"], [b"near-a", b"near-b"]])
+
+    assert {r.card.name for r in reading.report.resolved} == {"Blood Artist", "Swamp"}
+    # Left out is not "not read in full": it is named once, as crowded.
+    assert reading.crowded == [1] and reading.failed == []
+
+
+def test_a_photo_that_does_not_say_how_many_it_saw_counts(catalogue, answers):
+    answers[b"a"] = [("Sol Ring", "Sol Ring", 1)]
+
+    reading = photos.read([[b"a"]])
+
+    assert reading.crowded == [] and len(reading.report.resolved) == 1
+
+
 def test_tiles_of_all_photos_are_asked_side_by_side(catalogue, answers, monkeypatch):
     for name in (b"a", b"b", b"c", b"d", b"e"):
         answers[name] = [("Sol Ring", "Sol Ring", 1)]

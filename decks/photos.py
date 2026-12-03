@@ -43,7 +43,8 @@ import math
 import re
 import time
 from concurrent.futures import ThreadPoolExecutor
-from dataclasses import dataclass
+from dataclasses import dataclass, field
+from typing import NamedTuple
 
 from django.conf import settings
 from django.core.files.uploadhandler import MemoryFileUploadHandler, StopUpload
@@ -107,12 +108,20 @@ DECK_SIZE = 100
 CARDS_MAX = 120
 NAME_MAX = 100
 COUNT_MAX = 99
+#: Cards a tile shows, on average over a photo, from which the photo counts as
+#: taken from too far: the titles are too small to read, and the model fills
+#: them in with famous cards it never saw. Trial 2026-12-03: two overview
+#: photos 62 and 63, the densest close photo 42.
+CROWDED = 50
 
 PROMPT = (
-    "The photo shows Magic: The Gathering cards. List every card whose title you can read. "
+    "The photo shows Magic: The Gathering cards. Count every card you can see in the photo, "
+    "whole or in part, readable or not, and give that number as \"visible\". Then list every "
+    "card whose title you can read. "
     "For a card printed in another language, give its English Oracle name. Count copies of the "
     "same card. Leave out any card whose title you cannot read; never guess. Answer only JSON: "
-    '{"cards": [{"name": "English name", "printed": "title as printed", "count": 1}]}'
+    '{"visible": 12, "cards": '
+    '[{"name": "English name", "printed": "title as printed", "count": 1}]}'
 )
 
 
@@ -259,7 +268,25 @@ def model() -> str:
     return getattr(settings, "MISTRAL_PHOTO_MODEL", "") or "mistral-medium-latest"
 
 
-def ask(jpeg: bytes) -> list[Seen]:
+class Answer(NamedTuple):
+    """One tile as the model read it: the cards named, and how many it saw."""
+
+    cards: list[Seen]
+    visible: int | None
+
+
+def visible(content: str) -> int | None:
+    """How many cards the model saw on the tile, if it said so sanely."""
+    try:
+        number = json.loads(content).get("visible")
+    except (ValueError, AttributeError):
+        return None
+    if isinstance(number, bool) or not isinstance(number, int) or number < 0:
+        return None
+    return number
+
+
+def ask(jpeg: bytes) -> Answer:
     """One tile read by the model.
 
     Raises:
@@ -268,18 +295,20 @@ def ask(jpeg: bytes) -> list[Seen]:
     completion = mistral.complete(messages(jpeg), max_tokens=3000, temperature=0,
                                   model_name=model(), effort="",
                                   timeout=TIMEOUT_SECONDS, retry=False)
-    return parse(completion.content)
+    return Answer(parse(completion.content), visible(completion.content))
 
 
 @dataclass
 class Reading:
     """What the photos gave: the cards as the import resolves them, the
-    photos not read in full, and whether the basic lands were filled up."""
+    photos not read in full, the photos left out as showing too many cards,
+    and whether the basic lands were filled up."""
 
     report: resolve.ResolutionReport
     photos: int
     failed: list[int]
     basics_filled: bool = False
+    crowded: list[int] = field(default_factory=list)
 
     @property
     def found_any(self) -> bool:
@@ -292,13 +321,15 @@ def read(pictures: list[list[bytes]]) -> Reading:
 
     A photo with a tile that could not be read is named by its number in
     `failed`; only when no tile could be read does this raise, so a run with
-    one bad tile still gives the cards of the others.
+    one bad tile still gives the cards of the others. A photo whose tiles show
+    `CROWDED` cards or more on average gives none of its cards, and is named
+    in `crowded`.
 
     Raises:
         mistral.MistralError: no tile could be read.
     """
     jobs = [(number, tile) for number, tiles in enumerate(pictures, start=1) for tile in tiles]
-    seen: list[Seen] = []
+    answers: dict[int, list[Answer]] = {number: [] for number, _ in jobs}
     failed: set[int] = set()
     lost = 0
     # One thread per tile, so the slowest tile, not their sum, is the wait.
@@ -310,16 +341,25 @@ def read(pictures: list[list[bytes]]) -> Reading:
             futures.append((number, pool.submit(ask, tile)))
         for number, future in futures:
             try:
-                seen.extend(future.result())
+                answers[number].append(future.result())
             except mistral.MistralError as exc:
                 logger.warning("photo %d of %d not read in full: %s", number, len(pictures), exc)
                 failed.add(number)
                 lost += 1
     if jobs and lost == len(jobs):
         raise mistral.MistralError("no photo could be read")
+    crowded = sorted(number for number, said in answers.items() if _crowded(said))
+    seen = [item for number, said in answers.items() if number not in crowded
+            for answer in said for item in answer.cards]
     report, filled = fill_basics(_resolve(seen))
-    return Reading(report=report, photos=len(pictures), failed=sorted(failed),
-                   basics_filled=filled)
+    return Reading(report=report, photos=len(pictures),
+                   failed=sorted(failed.difference(crowded)), basics_filled=filled,
+                   crowded=crowded)
+
+
+def _crowded(answers: list[Answer]) -> bool:
+    counts = [answer.visible for answer in answers if answer.visible is not None]
+    return bool(counts) and sum(counts) / len(counts) >= CROWDED
 
 
 def _resolve(seen: list[Seen]) -> resolve.ResolutionReport:
@@ -438,6 +478,7 @@ def hold(owner, reading: Reading) -> PendingImport:
     return PendingImport.objects.create(
         owner=owner, kind=PendingImport.Kind.PHOTOS, parser="photos",
         text=json.dumps({"photos": reading.photos, "failed": reading.failed,
+                         "crowded": reading.crowded,
                          "basics_filled": reading.basics_filled, "rows": rows}))
 
 
@@ -494,6 +535,7 @@ class Held:
     failed: list[int]
     rows: list[Row]
     basics_filled: bool = False
+    crowded: list[int] = field(default_factory=list)
 
 
 def load(pending: PendingImport) -> Held:
@@ -516,7 +558,8 @@ def load(pending: PendingImport) -> Held:
     rows.sort(key=lambda row: (row.found, not row.read_differently,
                                (row.card.name if row.card else row.name).casefold()))
     return Held(photos=data["photos"], failed=data["failed"], rows=rows,
-                basics_filled=data.get("basics_filled", False))
+                basics_filled=data.get("basics_filled", False),
+                crowded=data.get("crowded", []))
 
 
 def neighbours(row: Row) -> list[OracleCard]:
@@ -548,7 +591,7 @@ def deck_text(rows: list[Row], added: list[OracleCard]) -> str:
     return "\n".join(lines)
 
 
-__all__ = ["DECK_SIZE", "EDGE", "KEEP_AS_READ", "MAX_PHOTOS", "MemoryOnlyUploadHandler",
-           "PhotoRefused", "Reading", "Row", "Seen", "deck_text", "fill_basics", "hold",
+__all__ = ["CROWDED", "DECK_SIZE", "EDGE", "KEEP_AS_READ", "MAX_PHOTOS", "MemoryOnlyUploadHandler",
+           "Answer", "PhotoRefused", "Reading", "Row", "Seen", "deck_text", "fill_basics", "hold",
            "is_basic", "load", "messages", "neighbours", "parse", "prepare", "read",
-           "tile_boxes"]
+           "tile_boxes", "visible"]

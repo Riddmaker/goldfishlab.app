@@ -18317,3 +18317,28 @@ msgstr "Conto le terre base…"
 #: templates/decks/photos.html
 msgid "Almost a deck…"
 msgstr "Quasi un mazzo…"
+
+#: decks/photo_views.py
+msgid ""
+"These photos show too many cards at once to read their titles. Nothing was "
+"counted. Take fewer cards per photo, close enough that every title is sharp,"
+" and try again."
+msgstr ""
+"Queste foto mostrano troppe carte insieme per leggerne i titoli. Non è stato"
+" contato nulla. Fotografa meno carte per foto, abbastanza da vicino perché "
+"ogni titolo sia nitido, e riprova."
+
+#: templates/decks/photos_check.html
+#, python-format
+msgid ""
+"Photo %(numbers)s shows too many cards to read their titles, so its cards "
+"were left out. Take it again with fewer cards per photo."
+msgid_plural ""
+"Photos %(numbers)s show too many cards to read their titles, so their cards "
+"were left out. Take them again with fewer cards per photo."
+msgstr[0] ""
+"La foto %(numbers)s mostra troppe carte per leggerne i titoli: le sue carte "
+"sono state escluse. Rifalla con meno carte per foto."
+msgstr[1] ""
+"Le foto %(numbers)s mostrano troppe carte per leggerne i titoli: le loro "
+"carte sono state escluse. Rifalle con meno carte per foto."

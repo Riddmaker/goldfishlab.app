@@ -388,15 +388,15 @@ def test_tiles_of_all_photos_are_asked_side_by_side(catalogue, answers, monkeypa
 def test_each_plan_reads_its_monthly_number_of_decks():
     allowance = dict(Plan.objects.values_list("slug", "max_photo_imports_per_month"))
 
-    assert allowance == {"guest": 0, "free": 5, "koi": 20, "kraken": 20}
+    assert allowance == {"guest": 0, "free": 3, "koi": 10, "kraken": 20}
 
 
 @pytest.mark.django_db
 def test_the_free_plan_is_checked_against_its_photo_allowance(django_user_model):
     user = django_user_model.objects.create_user(email="photo@example.com", password="x" * 12)
     metric = UsageRecord.Metric.PHOTO_IMPORTS
-    quotas.consume(user, metric, 5)
+    quotas.consume(user, metric, 3)
 
     decision = quotas.check(user, metric, raise_on_fail=False)
 
-    assert not decision.allowed and decision.limit == 5
+    assert not decision.allowed and decision.limit == 3

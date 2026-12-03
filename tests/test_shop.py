@@ -26,6 +26,31 @@ NODE = shutil.which("node")
 pytestmark = pytest.mark.django_db
 
 
+@pytest.fixture(autouse=True)
+def _shop_open(settings):
+    settings.SHOP_OPEN = True
+
+
+# --- not open yet ---------------------------------------------------------------
+
+
+def test_until_it_opens_the_shop_is_not_there(client, settings):
+    settings.SHOP_OPEN = False
+
+    assert client.get(reverse("shop")).status_code == 404
+    assert "data-shop-door" not in client.get(reverse("home")).content.decode()
+
+
+def test_until_it_opens_staff_can_try_it(client, settings, django_user_model):
+    settings.SHOP_OPEN = False
+    staff = django_user_model.objects.create_user(
+        email="staff-shop@example.invalid", password="x-long-enough-1", is_staff=True)
+    client.force_login(staff)
+
+    assert client.get(reverse("shop")).status_code == 200
+    assert "data-shop-door" in client.get(reverse("home")).content.decode()
+
+
 # --- the page -----------------------------------------------------------------
 
 

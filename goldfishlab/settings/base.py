@@ -277,6 +277,10 @@ if SITE_URL and (_site.scheme not in ("http", "https") or not _site.netloc
 # sends localhost there.
 SITE_URL_REDIRECT = env.bool("SITE_URL_REDIRECT", default=False)
 
+# The card shop (B-16) is still being built: until this is true, only staff
+# find its door and its page; everybody else gets a 404.
+SHOP_OPEN = env.bool("SHOP_OPEN", default=False)
+
 AUTH_USER_MODEL = "accounts.User"
 
 AUTH_PASSWORD_VALIDATORS = [

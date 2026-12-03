@@ -19,12 +19,19 @@ The shop, its name and its shopkeeper are made up; the rooms follow the real
 interior once it is known (docs/phases/shop-adventure.md).
 """
 
+from django.conf import settings
 from django.templatetags.static import static
 from django.utils.translation import gettext as _
 
 #: The made-up name, a placeholder until the owner picks one.
 SHOP_NAME = "The Brass Lantern"
 WIDTH, HEIGHT = 320, 180
+
+
+def is_open(user) -> bool:
+    """Can this person find the shop? Everybody once `SHOP_OPEN` is on; until
+    then only staff, who are trying it out."""
+    return settings.SHOP_OPEN or getattr(user, "is_staff", False)
 
 
 def items() -> dict:

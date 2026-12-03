@@ -63,7 +63,8 @@ class HomeView(TemplateView):
         return {**super().get_context_data(**kwargs),
                 "ticker": ticker.lines_for(self.request.user),
                 "form": ImportForm(),
-                "features": FEATURES}
+                "features": FEATURES,
+                "shop_open": shop.is_open(self.request.user)}
 
 
 class TickerView(HomeView):
@@ -181,6 +182,11 @@ class ShopView(TemplateView):
     sent back; what is carried lives in the tab's sessionStorage."""
 
     template_name = "core/shop.html"
+
+    def dispatch(self, request, *args, **kwargs):
+        if not shop.is_open(request.user):
+            raise Http404
+        return super().dispatch(request, *args, **kwargs)
 
     def get_context_data(self, **kwargs):
         return super().get_context_data(**kwargs, game=shop.game(), shop_name=shop.SHOP_NAME)

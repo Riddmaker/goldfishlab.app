@@ -168,7 +168,8 @@ def test_the_third_triple_poke_opens_the_shop_door_once():
     assert answers == [False, False, True, False]
 
 
-def test_the_door_is_on_the_home_page_hidden_until_found(client, db):
+def test_the_door_is_on_the_home_page_hidden_until_found(client, db, settings):
+    settings.SHOP_OPEN = True
     body = client.get(reverse("home")).content.decode()
 
     assert "data-shop-door" in body

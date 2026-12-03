@@ -227,8 +227,8 @@ def test_photos_become_one_list_through_the_import_ladder(catalogue, answers):
     reading = photos.read([[b"fan"], [b"pile"]])
 
     found = {r.card.name: r.row.quantity for r in reading.report.resolved}
-    # The Swamps fill the deck: 100 less the two cards and the open row.
-    assert found == {"Blood Artist": 1, "Swamp": 97, "Lightning Bolt": 1}
+    # The Swamps fill the deck: 100 less the two cards; an open row is a doubt, not a card.
+    assert found == {"Blood Artist": 1, "Swamp": 98, "Lightning Bolt": 1}
     (open_row,) = reading.report.unresolved
     assert open_row.row.name == "Totally Made Up"
     assert reading.photos == 2 and reading.failed == [] and reading.basics_filled

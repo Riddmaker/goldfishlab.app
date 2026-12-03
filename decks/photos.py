@@ -383,9 +383,13 @@ def is_basic(card: OracleCard | None) -> bool:
 def fill_basics(report: resolve.ResolutionReport) -> tuple[resolve.ResolutionReport, bool]:
     """The basic lands as many as the deck lacks to `DECK_SIZE`, shared by how
     often each kind was seen (largest remainder). Unchanged when no basic land
-    was seen, or the other cards make a deck already; then False."""
+    was seen, or the other cards make a deck already; then False.
+
+    Open rows do not count: on the owner's photos (2026-12-03) a dozen of
+    them were pieces of type lines ("Zombie", "Swarm"), and counting them
+    left the Swamps at 13 of 31."""
     basics = [r for r in report.resolutions if is_basic(r.card)]
-    others = sum(r.row.quantity for r in report.resolutions if not is_basic(r.card))
+    others = sum(r.row.quantity for r in report.resolved if not is_basic(r.card))
     room = DECK_SIZE - others
     if not basics or room < len(basics):
         return report, False

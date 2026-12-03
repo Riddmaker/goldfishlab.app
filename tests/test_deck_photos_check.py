@@ -575,3 +575,21 @@ def test_privacy_policy_names_photos_and_the_card_ai(client):
     assert 'id="mistral"' in page
     assert "Ask the AI" in page and "read a deck from photos" in page
     assert "Photos of your cards" in page
+
+
+@pytest.mark.parametrize("status", [402, 429])
+def test_mistrals_spending_limit_reached_costs_the_person_nothing(
+        signed_in, owner, monkeypatch, status):
+    """The owner's monthly cap at Mistral answers 402 or 429 until the month
+    ends (its docs name both); through the real client that is the ordinary
+    "could not be read", and the run is given back."""
+    def urlopen(request, timeout):
+        raise mistral.urllib.error.HTTPError(request.full_url, status, "limit", {}, None)
+    monkeypatch.setattr(mistral.urllib.request, "urlopen", urlopen)
+    monkeypatch.setattr(mistral, "RETRY_WAIT", 0)
+
+    response = signed_in.post(reverse("decks:photos"), {"photos": [_photo()]})
+
+    assert response.status_code == 503 and "data-photos-error" in response.content.decode()
+    assert quotas.used(owner, METRIC) == 0
+    assert not PendingImport.objects.filter(owner=owner).exists()

@@ -42,7 +42,9 @@ logger = logging.getLogger(__name__)
 #: How long the deck page waits for the art at most, in seconds.
 PENDING_SECONDS = 20
 
-_SET = re.compile(r"[a-z0-9]{2,12}")
+#: Scryfall's collection endpoint refuses a set code outside 3-6 characters
+#: with a 400 for the whole batch of 75, not only for that printing.
+_SET = re.compile(r"[a-z0-9]{3,6}")
 _NUMBER = re.compile(r"[0-9a-z★†\-]{1,16}")
 _UUID = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}")
 

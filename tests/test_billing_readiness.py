@@ -25,7 +25,7 @@ def _price(price_id, **change):
     price = {"id": price_id, "active": True, "currency": "chf", "unit_amount": cents,
              "recurring": {"interval": interval}, "livemode": False,
              "currency_options": {c: {"unit_amount": cents} for c in ("chf", "eur", "usd")},
-             "product": {"id": "prod_1", "active": True, "tax_code": "txcd_10103001"}}
+             "product": {"id": "prod_1", "active": True, "tax_code": "txcd_10103000"}}
     price.update(change)
     return price
 

@@ -97,6 +97,15 @@ def test_the_page_is_there_only_with_a_mistral_key(client, owner, settings):
     assert "never stored" in body
 
 
+def test_the_page_names_the_edge_and_hides_the_wait_until_sent(signed_in):
+    body = signed_in.get(reverse("decks:photos")).content.decode()
+
+    assert f'data-edge="{photos.EDGE}"' in body
+    assert "hidden data-photo-wait" in body
+    assert f'data-wait="{photos.EXPECTED_SECONDS}"' in body
+    assert "js/run-progress.js" in body
+
+
 def test_photos_read_become_a_list_to_check_and_count_once(signed_in, owner, reads):
     reads["give"] = _reading(("Sol Ring", "Sol Ring", 1), ("Gravetrawler", "", 1))
 
@@ -295,6 +304,18 @@ def test_what_was_not_found_comes_first_with_its_suggestions(held):
     assert rows[0].suggestions[0].name == "Gravecrawler"
     assert rows[0].chosen == photos.KEEP_AS_READ
     assert {row.card.name for row in rows[2:]} == {"Sol Ring", "Lightning Strike", "Swamp"}
+
+
+def test_the_count_is_of_cards_and_names_estimated_basics(signed_in, owner):
+    reading = photos.Reading(report=photos.fill_basics(photos._resolve(
+        [photos.Seen("Sol Ring", "Sol Ring", 1), photos.Seen("Swamp", "Swamp", 3)]))[0],
+        photos=1, failed=[], basics_filled=True)
+    pending = photos.hold(owner, reading)
+
+    body = signed_in.get(pending.get_absolute_url()).content.decode()
+
+    assert "100 of 100 cards to save" in body
+    assert "data-basics-filled" in body
 
 
 def test_the_check_page_shows_every_row(signed_in, held):

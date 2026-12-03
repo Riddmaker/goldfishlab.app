@@ -10,10 +10,15 @@ The way a photo goes, and the only way:
 2. **Checked and redrawn.** Pillow, not the file name, decides the type
    (`FORMATS`); a picture with more than `MAX_PIXELS` is refused before it is
    decoded (a decompression bomb). It is turned upright, shrunk to `EDGE`
-   pixels and written anew as a JPEG: no EXIF, no GPS, nothing of the
-   original file but its pixels.
-3. **Read by Mistral**, one call per photo, side by side, on the EU endpoint
-   (`simulations.mistral`). The model names the cards; it is never believed:
+   pixels, cut into `GRID` x `GRID` overlapping tiles (`tile_boxes`) and each
+   written anew as a JPEG: no EXIF, no GPS, nothing of the original file but
+   its pixels.
+3. **Read by Mistral**, one call per tile, all side by side, on the EU
+   endpoint (`simulations.mistral`). Measured on the owner's 100 cards
+   (2026-12-03): a whole photo of thirty cards at 1600 pixels left the titles
+   too small, and the model made up cards (Black Lotus, the Moxen) for what it
+   could not read; four tiles of the same photo found 99 of 100 with two wrong
+   cards. The model names the cards; it is never believed:
    every name goes through the import's own ladder (`decks.resolve`), so a name
    that is not a card stays an open row with suggestions.
 4. **Dropped.** Nothing keeps a photo: not the database, not a cache, not a
@@ -24,14 +29,18 @@ The way a photo goes, and the only way:
    text list (`deck_text`), so a deck from photos is made like any other.
 
 A Commander deck has one of each card but basic lands (and the few cards that
-say a deck may have any number), so a card seen twice - in a fan, or on two
-photos - is counted once.
+say a deck may have any number), so a card seen twice - in a fan, on two
+photos or on two tiles - is counted once. Basic lands cannot be counted that
+way (the same Swamp is on several tiles), so they are filled up to
+`DECK_SIZE` (`fill_basics`): the person sees the estimate and checks it.
 """
 
 import base64
 import io
 import json
 import logging
+import math
+import re
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 
@@ -62,10 +71,29 @@ MAX_PIXELS = 60_000_000
 #: web worker can carry; 60 million would not be.
 MAX_PIXELS_DECODED_WHOLE = 16_000_000
 FORMATS = frozenset({"JPEG", "PNG", "WEBP"})
-#: The long edge sent to the model. On synthetic photos (2026-11-25) Small
-#: read every title of nine cards in a grid at this size.
-EDGE = 1600
+#: The long edge of one tile sent to the model. On synthetic photos
+#: (2026-11-25) Small read every title of nine cards in a grid at this size.
+TILE_EDGE = 1600
+#: Tiles a side, and how much of a photo two neighbouring tiles share: a
+#: card cut by one tile's edge is whole in the next one if it is narrower
+#: than the overlap (a fifth of the photo, five cards across).
+GRID = 2
+OVERLAP = 0.2
+#: The long edge a photo is redrawn at, so that each tile is `TILE_EDGE`.
+EDGE = math.floor(TILE_EDGE * GRID / (1 + OVERLAP))
 JPEG_QUALITY = 85
+#: One tile's call may take this long. Most take 3 to 8 seconds, but one in
+#: eight took more than 20, on Small and Medium alike, also with fewer calls at
+#: a time (measured 2026-12-03); gunicorn runs threads (start.sh), so a
+#: request this long holds one thread, not a worker.
+TIMEOUT_SECONDS = 45
+#: Calls at a time: every tile of a full run. No 429 in 40 side by side.
+PARALLEL_CALLS = 40
+#: What a full run usually takes, for the bar on the upload page: the slowest
+#: of forty tiles, measured at about twenty seconds.
+EXPECTED_SECONDS = 25
+#: A Commander deck, the commander included: what basic lands fill up to.
+DECK_SIZE = 100
 
 #: What one answer may carry: no photo shows more cards than this, and no card
 #: name is longer.
@@ -123,8 +151,24 @@ def too_large(request) -> bool:
     return declared > MAX_TOTAL_BYTES + 64 * 1024
 
 
-def prepare(upload) -> bytes:
-    """One upload, checked and redrawn: a small JPEG with nothing but pixels.
+def tile_boxes(width: int, height: int) -> list[tuple[int, int, int, int]]:
+    """`GRID` x `GRID` boxes over a picture, neighbours sharing `OVERLAP` of it;
+    one box, the whole picture, when it is no larger than a tile already."""
+    if max(width, height) <= TILE_EDGE:
+        return [(0, 0, width, height)]
+
+    def spans(length: int) -> list[tuple[int, int]]:
+        size = min(length, math.ceil(length * (1 + OVERLAP) / GRID))
+        step = (length - size) / (GRID - 1)
+        return [(round(i * step), round(i * step) + size) for i in range(GRID)]
+
+    return [(left, top, right, bottom)
+            for top, bottom in spans(height) for left, right in spans(width)]
+
+
+def prepare(upload) -> list[bytes]:
+    """One upload, checked and redrawn: its tiles, small JPEGs with nothing
+    but pixels.
 
     Raises:
         PhotoRefused: too large, not a picture, or not one of `FORMATS`.
@@ -149,9 +193,12 @@ def prepare(upload) -> bytes:
             picture = ImageOps.exif_transpose(image).convert("RGB")
     except (UnidentifiedImageError, OSError, SyntaxError, Image.DecompressionBombError):
         raise PhotoRefused(_("This file is not a photo that can be read.")) from None
-    out = io.BytesIO()
-    picture.save(out, "JPEG", quality=JPEG_QUALITY)
-    return out.getvalue()
+    tiles = []
+    for box in tile_boxes(*picture.size):
+        out = io.BytesIO()
+        picture.crop(box).save(out, "JPEG", quality=JPEG_QUALITY)
+        tiles.append(out.getvalue())
+    return tiles
 
 
 def _one_line(text: str) -> str:
@@ -202,61 +249,66 @@ def parse(content: str) -> list[Seen]:
 
 
 def model() -> str:
-    return getattr(settings, "MISTRAL_PHOTO_MODEL", "") or "mistral-small-latest"
+    return getattr(settings, "MISTRAL_PHOTO_MODEL", "") or "mistral-medium-latest"
 
 
 def ask(jpeg: bytes) -> list[Seen]:
-    """One photo read by the model.
+    """One tile read by the model.
 
     Raises:
         mistral.MistralError: not reached, or no answer in time.
     """
     completion = mistral.complete(messages(jpeg), max_tokens=3000, temperature=0,
                                   model_name=model(), effort="",
-                                  timeout=mistral.QUICK_TIMEOUT_SECONDS, retry=False)
+                                  timeout=TIMEOUT_SECONDS, retry=False)
     return parse(completion.content)
 
 
 @dataclass
 class Reading:
-    """What the photos gave: the cards as the import resolves them, and how
-    many photos could not be read."""
+    """What the photos gave: the cards as the import resolves them, the
+    photos not read in full, and whether the basic lands were filled up."""
 
     report: resolve.ResolutionReport
     photos: int
     failed: list[int]
+    basics_filled: bool = False
 
     @property
     def found_any(self) -> bool:
         return bool(self.report.resolutions)
 
 
-def read(jpegs: list[bytes]) -> Reading:
-    """Every photo read side by side, then resolved and merged into one list.
+def read(pictures: list[list[bytes]]) -> Reading:
+    """Every tile of every photo read side by side, then resolved and merged
+    into one list.
 
-    A photo that could not be read is named by its number in `failed`; only
-    when none could does this raise, so a run with one bad photo still gives
-    the cards of the others.
+    A photo with a tile that could not be read is named by its number in
+    `failed`; only when no tile could be read does this raise, so a run with
+    one bad tile still gives the cards of the others.
 
     Raises:
-        mistral.MistralError: no photo could be read.
+        mistral.MistralError: no tile could be read.
     """
-    results: list[list[Seen] | None] = [None] * len(jpegs)
-    failed = []
-    # One thread per photo, so the slowest photo, not their sum, is the wait:
-    # each call ends within `QUICK_TIMEOUT_SECONDS`, well inside a request.
-    with ThreadPoolExecutor(max_workers=max(1, len(jpegs))) as pool:
-        futures = [pool.submit(ask, jpeg) for jpeg in jpegs]
-        for number, future in enumerate(futures, start=1):
+    jobs = [(number, tile) for number, tiles in enumerate(pictures, start=1) for tile in tiles]
+    seen: list[Seen] = []
+    failed: set[int] = set()
+    lost = 0
+    # One thread per tile, so the slowest tile, not their sum, is the wait.
+    with ThreadPoolExecutor(max_workers=max(1, min(PARALLEL_CALLS, len(jobs)))) as pool:
+        futures = [(number, pool.submit(ask, tile)) for number, tile in jobs]
+        for number, future in futures:
             try:
-                results[number - 1] = future.result()
+                seen.extend(future.result())
             except mistral.MistralError as exc:
-                logger.warning("photo %d of %d not read: %s", number, len(jpegs), exc)
-                failed.append(number)
-    if jpegs and len(failed) == len(jpegs):
+                logger.warning("photo %d of %d not read in full: %s", number, len(pictures), exc)
+                failed.add(number)
+                lost += 1
+    if jobs and lost == len(jobs):
         raise mistral.MistralError("no photo could be read")
-    seen = [item for result in results if result for item in result]
-    return Reading(report=_resolve(seen), photos=len(jpegs), failed=failed)
+    report, filled = fill_basics(_resolve(seen))
+    return Reading(report=report, photos=len(pictures), failed=sorted(failed),
+                   basics_filled=filled)
 
 
 def _resolve(seen: list[Seen]) -> resolve.ResolutionReport:
@@ -276,7 +328,27 @@ def _resolve(seen: list[Seen]) -> resolve.ResolutionReport:
         by_line = {r.row.line_number: r for r in second.resolved}
         report = resolve.ResolutionReport([
             _keep_name(by_line.get(r.row.line_number), r) for r in report.resolutions])
-    return _merge(report)
+    return _merge(_drop_noise(report))
+
+
+#: An open row that is a type line read as a title ("Basic Land - Swamp",
+#: "Legendary Creature - Human Knight", "Land"), not a card.
+TYPE_LINE = re.compile(
+    r"^(?:(?:basic|legendary|snow|world|token|tribal|kindred)\s+)*"
+    r"(?:land|creature|artifact|enchantment|instant|sorcery|planeswalker|battle)"
+    r"(?:\s+(?:land|creature|artifact|enchantment))*(?:\s*[-\u2013\u2014].*)?$",
+    re.IGNORECASE)
+
+
+def _drop_noise(report: resolve.ResolutionReport) -> resolve.ResolutionReport:
+    """Without the open rows that are not cards: a type line read as a title,
+    and a piece of a card already found (its first suggestion is that card,
+    which a Commander deck holds once)."""
+    found = {r.card.name for r in report.resolved}
+    kept = [r for r in report.resolutions
+            if r.card or not (TYPE_LINE.match(r.row.name)
+                              or (r.suggestions and r.suggestions[0] in found))]
+    return resolve.ResolutionReport(kept)
 
 
 def _keep_name(found: resolve.Resolution | None, original: resolve.Resolution):
@@ -304,6 +376,30 @@ def _merge(report: resolve.ResolutionReport) -> resolve.ResolutionReport:
     return resolve.ResolutionReport(list(merged.values()))
 
 
+def is_basic(card: OracleCard | None) -> bool:
+    return card is not None and card.type_line.startswith("Basic Land")
+
+
+def fill_basics(report: resolve.ResolutionReport) -> tuple[resolve.ResolutionReport, bool]:
+    """The basic lands as many as the deck lacks to `DECK_SIZE`, shared by how
+    often each kind was seen (largest remainder). Unchanged when no basic land
+    was seen, or the other cards make a deck already; then False."""
+    basics = [r for r in report.resolutions if is_basic(r.card)]
+    others = sum(r.row.quantity for r in report.resolutions if not is_basic(r.card))
+    room = DECK_SIZE - others
+    if not basics or room < len(basics):
+        return report, False
+    seen = sum(r.row.quantity for r in basics)
+    shares = [room * r.row.quantity / seen for r in basics]
+    counts = [math.floor(share) for share in shares]
+    by_remainder = sorted(range(len(basics)), key=lambda i: shares[i] - counts[i], reverse=True)
+    for i in by_remainder[:room - sum(counts)]:
+        counts[i] += 1
+    for resolution, count in zip(basics, counts, strict=True):
+        resolution.row.quantity = max(1, count)
+    return report, True
+
+
 # --- PR 2: what was read, waiting to be checked -------------------------------
 
 #: How many other cards "Not this card" offers for one row.
@@ -326,7 +422,8 @@ def hold(owner, reading: Reading) -> PendingImport:
     PendingImport.objects.filter(owner=owner, kind=PendingImport.Kind.PHOTOS).delete()
     return PendingImport.objects.create(
         owner=owner, kind=PendingImport.Kind.PHOTOS, parser="photos",
-        text=json.dumps({"photos": reading.photos, "failed": reading.failed, "rows": rows}))
+        text=json.dumps({"photos": reading.photos, "failed": reading.failed,
+                         "basics_filled": reading.basics_filled, "rows": rows}))
 
 
 @dataclass
@@ -381,6 +478,7 @@ class Held:
     photos: int
     failed: list[int]
     rows: list[Row]
+    basics_filled: bool = False
 
 
 def load(pending: PendingImport) -> Held:
@@ -402,7 +500,8 @@ def load(pending: PendingImport) -> Held:
     # differently from the card found, then the rest by name.
     rows.sort(key=lambda row: (row.found, not row.read_differently,
                                (row.card.name if row.card else row.name).casefold()))
-    return Held(photos=data["photos"], failed=data["failed"], rows=rows)
+    return Held(photos=data["photos"], failed=data["failed"], rows=rows,
+                basics_filled=data.get("basics_filled", False))
 
 
 def neighbours(row: Row) -> list[OracleCard]:
@@ -434,6 +533,7 @@ def deck_text(rows: list[Row], added: list[OracleCard]) -> str:
     return "\n".join(lines)
 
 
-__all__ = ["KEEP_AS_READ", "MAX_PHOTOS", "MemoryOnlyUploadHandler", "PhotoRefused", "Reading",
-           "Row", "Seen", "deck_text", "hold", "load", "messages", "neighbours", "parse",
-           "prepare", "read"]
+__all__ = ["DECK_SIZE", "EDGE", "KEEP_AS_READ", "MAX_PHOTOS", "MemoryOnlyUploadHandler",
+           "PhotoRefused", "Reading", "Row", "Seen", "deck_text", "fill_basics", "hold",
+           "is_basic", "load", "messages", "neighbours", "parse", "prepare", "read",
+           "tile_boxes"]

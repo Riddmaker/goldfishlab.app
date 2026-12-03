@@ -16078,3 +16078,70 @@ msgstr ""
 "内で処理し、回答の生成後は何も保存せず（ゼロデータ保持）、モデルの学習にも使用しません。レポートの「要約を非表示」で要約をオフにでき、その場合は何も送信されません。<a"
 " href=\"https://legal.mistral.ai/terms\" class=\"underline hover:text-"
 "ink-700\" rel=\"noopener\">Mistral の利用規約</a>。"
+
+#: templates/decks/photos_check.html
+#, python-format
+msgid ""
+"Photo %(numbers)s could not be read in full. If cards are missing, find them"
+" below or take that photo again."
+msgid_plural ""
+"Photos %(numbers)s could not be read in full. If cards are missing, find "
+"them below or take those photos again."
+msgstr[0] "写真%(numbers)sを一部読み取れませんでした。足りないカードがあれば、下で探すか撮り直してください。"
+
+#: templates/decks/photos_check.html
+#, python-format
+msgid "%(count)s of %(size)s card to save"
+msgid_plural "%(count)s of %(size)s cards to save"
+msgstr[0] "保存するカード：%(count)s／%(size)s枚"
+
+#: templates/decks/photos_check.html
+#, python-format
+msgid ""
+"The basic lands are estimated to make %(size)s cards. Please check their "
+"number."
+msgstr "基本土地は合計%(size)s枚になるよう推定しています。枚数を確認してください。"
+
+#: templates/decks/photos.html
+msgid "Reading the photos"
+msgstr "写真を読み取り中"
+
+#: templates/decks/photos.html
+msgid "Cutting the photos into tiles…"
+msgstr "写真をタイルに分割中…"
+
+#: templates/decks/photos.html
+msgid "Reading the titles…"
+msgstr "カード名を読み取り中…"
+
+#: templates/decks/photos.html
+msgid "Squinting at the small print…"
+msgstr "小さな文字に目を凝らしています…"
+
+#: templates/decks/photos.html
+msgid "Looking past the glare…"
+msgstr "反射の向こうを見ています…"
+
+#: templates/decks/photos.html
+msgid "Telling one Swamp from the next. They all look alike."
+msgstr "沼を一枚ずつ見分けています。どれも同じに見えます。"
+
+#: templates/decks/photos.html
+msgid "A card seen twice is still one card."
+msgstr "二度見えたカードも一枚は一枚です。"
+
+#: templates/decks/photos.html
+msgid "Skipping the type lines. Nobody plays “Basic Land”."
+msgstr "タイプ行は飛ばします。「基本土地」というカードはありません。"
+
+#: templates/decks/photos.html
+msgid "Looking up every name in the card list…"
+msgstr "名前をひとつずつカードリストで照合中…"
+
+#: templates/decks/photos.html
+msgid "Counting the basic lands…"
+msgstr "基本土地を数えています…"
+
+#: templates/decks/photos.html
+msgid "Almost a deck…"
+msgstr "もうすぐデッキです…"

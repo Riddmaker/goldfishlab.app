@@ -578,8 +578,9 @@ makes "all the old tests still pass" mean anything.
 ```
 
 Before a launch or a post that could bring a crowd, play one against the local stack (gunicorn
-with two workers, a short worker at concurrency 1, a long one at 2): it counts the runs that
-finished, the guests turned away and how long both took. Never against production.
+with two workers of four threads each, a short worker at concurrency 1, a long one at 2): it
+counts the runs that finished, the guests turned away and how long both took. Never against
+production.
 
 ```bash
 .venv/Scripts/python scripts/loadtest.py --guests 40 --spread 10

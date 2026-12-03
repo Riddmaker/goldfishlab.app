@@ -18433,3 +18433,82 @@ msgstr ""
 "resúmenes» en un informe, y entonces no se envía nada. <a "
 "href=\"https://legal.mistral.ai/terms\" class=\"underline hover:text-"
 "ink-700\" rel=\"noopener\">Condiciones de Mistral</a>."
+
+#: templates/decks/photos_check.html
+#, python-format
+msgid ""
+"Photo %(numbers)s could not be read in full. If cards are missing, find them"
+" below or take that photo again."
+msgid_plural ""
+"Photos %(numbers)s could not be read in full. If cards are missing, find "
+"them below or take those photos again."
+msgstr[0] ""
+"La foto %(numbers)s no se ha podido leer entera. Si faltan cartas, búscalas "
+"abajo o repite esa foto."
+msgstr[1] ""
+"Las fotos %(numbers)s no se han podido leer enteras. Si faltan cartas, "
+"búscalas abajo o repite esas fotos."
+msgstr[2] ""
+"Las fotos %(numbers)s no se han podido leer enteras. Si faltan cartas, "
+"búscalas abajo o repite esas fotos."
+
+#: templates/decks/photos_check.html
+#, python-format
+msgid "%(count)s of %(size)s card to save"
+msgid_plural "%(count)s of %(size)s cards to save"
+msgstr[0] "%(count)s de %(size)s cartas para guardar"
+msgstr[1] "%(count)s de %(size)s cartas para guardar"
+msgstr[2] "%(count)s de %(size)s cartas para guardar"
+
+#: templates/decks/photos_check.html
+#, python-format
+msgid ""
+"The basic lands are estimated to make %(size)s cards. Please check their "
+"number."
+msgstr ""
+"Las tierras básicas están estimadas para llegar a %(size)s cartas. Revisa su"
+" número."
+
+#: templates/decks/photos.html
+msgid "Reading the photos"
+msgstr "Leyendo las fotos"
+
+#: templates/decks/photos.html
+msgid "Cutting the photos into tiles…"
+msgstr "Cortando las fotos en teselas…"
+
+#: templates/decks/photos.html
+msgid "Reading the titles…"
+msgstr "Leyendo los nombres…"
+
+#: templates/decks/photos.html
+msgid "Squinting at the small print…"
+msgstr "Entrecerrando los ojos ante la letra pequeña…"
+
+#: templates/decks/photos.html
+msgid "Looking past the glare…"
+msgstr "Mirando más allá de los reflejos…"
+
+#: templates/decks/photos.html
+msgid "Telling one Swamp from the next. They all look alike."
+msgstr "Distinguiendo un Pantano del siguiente. Todos se parecen."
+
+#: templates/decks/photos.html
+msgid "A card seen twice is still one card."
+msgstr "Una carta vista dos veces sigue siendo una carta."
+
+#: templates/decks/photos.html
+msgid "Skipping the type lines. Nobody plays “Basic Land”."
+msgstr "Saltando las líneas de tipo. Nadie juega «Tierra básica»."
+
+#: templates/decks/photos.html
+msgid "Looking up every name in the card list…"
+msgstr "Buscando cada nombre en la lista de cartas…"
+
+#: templates/decks/photos.html
+msgid "Counting the basic lands…"
+msgstr "Contando las tierras básicas…"
+
+#: templates/decks/photos.html
+msgid "Almost a deck…"
+msgstr "Casi un mazo…"

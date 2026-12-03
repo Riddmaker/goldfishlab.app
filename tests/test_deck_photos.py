@@ -8,8 +8,8 @@ What these tests are for, in order of how much they matter:
 2. **The model is never believed**: every name goes through the import's own
    ladder, a printed title is the second try, and what is not a card stays an
    open row.
-3. **A deck counts as a Commander deck does**: one of each card, basics as
-   many as were seen, across all photos.
+3. **A deck counts as a Commander deck does**: one of each card across all
+   photos and tiles; basic lands fill the deck up to a hundred (PR 4).
 """
 
 import io
@@ -47,15 +47,33 @@ def _exif_with_gps_turned() -> bytes:
     return exif.tobytes()
 
 
-def test_a_photo_is_redrawn_small_upright_and_without_exif():
-    sent = photos.prepare(_upload(_jpeg(exif=_exif_with_gps_turned())))
+def test_a_photo_is_redrawn_upright_in_four_tiles_without_exif():
+    tiles = photos.prepare(_upload(_jpeg(exif=_exif_with_gps_turned())))
 
-    with Image.open(io.BytesIO(sent)) as image:
-        assert image.format == "JPEG"
-        assert max(image.size) <= photos.EDGE
-        assert image.size[1] > image.size[0], "turned upright, as the phone meant it"
-        assert not image.getexif()
-    assert b"PhoneMaker" not in sent
+    assert len(tiles) == photos.GRID ** 2
+    for sent in tiles:
+        with Image.open(io.BytesIO(sent)) as image:
+            assert image.format == "JPEG"
+            assert max(image.size) <= photos.TILE_EDGE
+            assert image.size[1] > image.size[0], "turned upright, as the phone meant it"
+            assert not image.getexif()
+        assert b"PhoneMaker" not in sent
+
+
+def test_a_small_photo_is_one_tile():
+    assert len(photos.prepare(_upload(_jpeg(size=(1200, 900))))) == 1
+
+
+@pytest.mark.parametrize("size", [(2667, 2000), (2000, 2667), (4000, 1000)])
+def test_the_tiles_cover_the_photo_and_overlap(size):
+    width, height = size
+    boxes = photos.tile_boxes(width, height)
+
+    assert len(boxes) == 4
+    assert min(b[0] for b in boxes) == 0 and max(b[2] for b in boxes) == width
+    assert min(b[1] for b in boxes) == 0 and max(b[3] for b in boxes) == height
+    left, right = boxes[0], boxes[1]
+    assert left[2] - right[0] >= photos.OVERLAP * width / 2, "a card on the seam is whole once"
 
 
 @pytest.mark.parametrize(("data", "name"), [
@@ -149,7 +167,7 @@ def test_the_model_gets_the_instruction_and_the_picture_only():
     assert picture == {"type": "image_url", "image_url": "data:image/jpeg;base64,/9hqcGVn"}
 
 
-def test_one_photo_is_one_quick_call_on_the_photo_model(settings, monkeypatch):
+def test_one_tile_is_one_call_on_the_photo_model(settings, monkeypatch):
     settings.MISTRAL_PHOTO_MODEL = "a-vision-model"
     seen = {}
 
@@ -160,7 +178,7 @@ def test_one_photo_is_one_quick_call_on_the_photo_model(settings, monkeypatch):
 
     assert photos.ask(b"jpeg") == []
     assert seen["model_name"] == "a-vision-model"
-    assert seen["retry"] is False and seen["timeout"] == mistral.QUICK_TIMEOUT_SECONDS
+    assert seen["retry"] is False and seen["timeout"] == photos.TIMEOUT_SECONDS
     assert seen["temperature"] == 0
 
 
@@ -206,20 +224,21 @@ def test_photos_become_one_list_through_the_import_ladder(catalogue, answers):
                         ("Lightnin Strike", "Lightning Bolt", 1),  # wrong English, right print
                         ("Totally Made Up", "", 1)]
 
-    reading = photos.read([b"fan", b"pile"])
+    reading = photos.read([[b"fan"], [b"pile"]])
 
     found = {r.card.name: r.row.quantity for r in reading.report.resolved}
-    assert found == {"Blood Artist": 1, "Swamp": 5, "Lightning Bolt": 1}
+    # The Swamps fill the deck: 100 less the two cards and the open row.
+    assert found == {"Blood Artist": 1, "Swamp": 97, "Lightning Bolt": 1}
     (open_row,) = reading.report.unresolved
     assert open_row.row.name == "Totally Made Up"
-    assert reading.photos == 2 and reading.failed == []
+    assert reading.photos == 2 and reading.failed == [] and reading.basics_filled
 
 
 def test_a_name_nobody_knows_seen_twice_is_one_card(catalogue, answers):
     answers[b"one"] = [("Totally Made Up", "", 1)]
     answers[b"two"] = [("Totally Made Up", "", 1)]
 
-    (open_row,) = photos.read([b"one", b"two"]).report.unresolved
+    (open_row,) = photos.read([[b"one"], [b"two"]]).report.unresolved
 
     assert open_row.row.quantity == 1
 
@@ -228,12 +247,13 @@ def test_a_name_nobody_knows_seen_twice_is_one_card(catalogue, answers):
 def test_a_photo_not_read_is_named_and_the_others_still_count(catalogue, answers, caplog):
     answers[b"one"] = [("Sol Ring", "Sol Ring", 1)]
     answers[b"two"] = None
+    answers[b"three"] = [("Forest", "Forest", 1)]
 
     with caplog.at_level(logging.WARNING, logger="decks.photos"):
-        reading = photos.read([b"one", b"two"])
+        reading = photos.read([[b"one"], [b"two", b"three"]])
 
-    assert [r.card.name for r in reading.report.resolved] == ["Sol Ring"]
-    assert reading.failed == [2]
+    assert [r.card.name for r in reading.report.resolved] == ["Sol Ring", "Forest"]
+    assert reading.failed == [2], "one tile lost is the photo not read in full"
     assert "photo 2 of 2" in caplog.text
 
 
@@ -241,7 +261,7 @@ def test_no_photo_read_is_an_error_to_refund(answers):
     answers[b"one"] = None
 
     with pytest.raises(mistral.MistralError):
-        photos.read([b"one"])
+        photos.read([[b"one"]])
 
 
 @pytest.mark.django_db
@@ -252,13 +272,60 @@ def test_nothing_of_a_photo_reaches_the_log(catalogue, monkeypatch, caplog, sett
     def urlopen(request, timeout):
         raise mistral.urllib.error.HTTPError(request.full_url, 500, "x", {}, None)
     monkeypatch.setattr(mistral.urllib.request, "urlopen", urlopen)
-    jpeg = photos.prepare(_upload(_jpeg(size=(400, 300))))
+    tiles = photos.prepare(_upload(_jpeg(size=(400, 300))))
 
     with caplog.at_level(logging.DEBUG), pytest.raises(mistral.MistralError):
-        photos.read([jpeg])
+        photos.read([tiles])
 
     assert "base64" not in caplog.text and "test-only" not in caplog.text
     assert max((len(record.getMessage()) for record in caplog.records), default=0) < 200
+
+
+@pytest.mark.django_db
+def test_type_lines_and_pieces_of_found_cards_are_not_open_rows(catalogue, answers):
+    answers[b"tile"] = [("Blood Artist", "Blood Artist", 1),
+                        ("Basic Land — Swamp", "", 1),
+                        ("Legendary Land", "", 1),
+                        ("Land", "", 1),
+                        ("Blood Arti", "", 1),  # the same card, cut by the tile's edge
+                        ("Totally Made Up", "", 1)]
+
+    reading = photos.read([[b"tile"]])
+
+    assert [r.row.name for r in reading.report.unresolved] == ["Totally Made Up"]
+
+
+@pytest.mark.django_db
+def test_basic_lands_fill_the_deck_by_how_often_each_was_seen(catalogue, answers):
+    answers[b"tile"] = [("Sol Ring", "Sol Ring", 1), ("Blood Artist", "Blood Artist", 1),
+                        ("Swamp", "Swamp", 5), ("Island", "Island", 2)]
+
+    reading = photos.read([[b"tile"]])
+
+    found = {r.card.name: r.row.quantity for r in reading.report.resolved}
+    assert found == {"Sol Ring": 1, "Blood Artist": 1, "Swamp": 70, "Island": 28}
+    assert sum(found.values()) == photos.DECK_SIZE and reading.basics_filled
+
+
+@pytest.mark.django_db
+def test_without_basic_lands_nothing_is_filled(catalogue, answers):
+    answers[b"tile"] = [("Sol Ring", "Sol Ring", 1)]
+
+    reading = photos.read([[b"tile"]])
+
+    assert [r.row.quantity for r in reading.report.resolved] == [1]
+    assert not reading.basics_filled
+
+
+@pytest.mark.django_db
+def test_tiles_of_all_photos_are_asked_side_by_side(catalogue, answers):
+    for name in (b"a", b"b", b"c", b"d", b"e"):
+        answers[name] = [("Sol Ring", "Sol Ring", 1)]
+
+    reading = photos.read([[b"a", b"b", b"c", b"d"], [b"e"]])
+
+    assert [r.row.quantity for r in reading.report.resolved] == [1]
+    assert reading.photos == 2 and reading.failed == []
 
 
 # --- 3. the allowance ----------------------------------------------------------
@@ -268,7 +335,7 @@ def test_nothing_of_a_photo_reaches_the_log(catalogue, monkeypatch, caplog, sett
 def test_each_plan_reads_its_monthly_number_of_decks():
     allowance = dict(Plan.objects.values_list("slug", "max_photo_imports_per_month"))
 
-    assert allowance == {"guest": 0, "free": 5, "koi": 20, "kraken": 50}
+    assert allowance == {"guest": 0, "free": 5, "koi": 20, "kraken": 20}
 
 
 @pytest.mark.django_db

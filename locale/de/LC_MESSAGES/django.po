@@ -18328,3 +18328,78 @@ msgstr ""
 "„Zusammenfassungen ausblenden“ ausschalten, dann wird nichts gesendet. <a "
 "href=\"https://legal.mistral.ai/terms\" class=\"underline hover:text-"
 "ink-700\" rel=\"noopener\">Nutzungsbedingungen von Mistral</a>."
+
+#: templates/decks/photos_check.html
+#, python-format
+msgid ""
+"Photo %(numbers)s could not be read in full. If cards are missing, find them"
+" below or take that photo again."
+msgid_plural ""
+"Photos %(numbers)s could not be read in full. If cards are missing, find "
+"them below or take those photos again."
+msgstr[0] ""
+"Foto %(numbers)s konnte nicht ganz gelesen werden. Fehlen Karten, such sie "
+"unten oder mach das Foto noch einmal."
+msgstr[1] ""
+"Fotos %(numbers)s konnten nicht ganz gelesen werden. Fehlen Karten, such sie"
+" unten oder mach diese Fotos noch einmal."
+
+#: templates/decks/photos_check.html
+#, python-format
+msgid "%(count)s of %(size)s card to save"
+msgid_plural "%(count)s of %(size)s cards to save"
+msgstr[0] "%(count)s von %(size)s Karte zum Speichern"
+msgstr[1] "%(count)s von %(size)s Karten zum Speichern"
+
+#: templates/decks/photos_check.html
+#, python-format
+msgid ""
+"The basic lands are estimated to make %(size)s cards. Please check their "
+"number."
+msgstr ""
+"Die Standardländer sind geschätzt, damit es %(size)s Karten werden. Bitte "
+"prüf ihre Anzahl."
+
+#: templates/decks/photos.html
+msgid "Reading the photos"
+msgstr "Die Fotos werden gelesen"
+
+#: templates/decks/photos.html
+msgid "Cutting the photos into tiles…"
+msgstr "Die Fotos werden in Kacheln geschnitten…"
+
+#: templates/decks/photos.html
+msgid "Reading the titles…"
+msgstr "Die Kartennamen werden gelesen…"
+
+#: templates/decks/photos.html
+msgid "Squinting at the small print…"
+msgstr "Wir kneifen die Augen zusammen…"
+
+#: templates/decks/photos.html
+msgid "Looking past the glare…"
+msgstr "Wir schauen an der Spiegelung vorbei…"
+
+#: templates/decks/photos.html
+msgid "Telling one Swamp from the next. They all look alike."
+msgstr "Einen Sumpf vom nächsten unterscheiden. Sie sehen alle gleich aus."
+
+#: templates/decks/photos.html
+msgid "A card seen twice is still one card."
+msgstr "Eine Karte, zweimal gesehen, bleibt eine Karte."
+
+#: templates/decks/photos.html
+msgid "Skipping the type lines. Nobody plays “Basic Land”."
+msgstr "Typzeilen werden übersprungen. Niemand spielt „Standardland“."
+
+#: templates/decks/photos.html
+msgid "Looking up every name in the card list…"
+msgstr "Jeder Name wird in der Kartenliste nachgeschlagen…"
+
+#: templates/decks/photos.html
+msgid "Counting the basic lands…"
+msgstr "Die Standardländer werden gezählt…"
+
+#: templates/decks/photos.html
+msgid "Almost a deck…"
+msgstr "Fast ein Deck…"

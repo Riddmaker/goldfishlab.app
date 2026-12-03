@@ -1,16 +1,19 @@
 // "A deck from photos" (B-14): shrink the photos before they are sent.
 //
-// A phone photo is 3 to 8 MB; the model reads titles at 1600 pixels on the
-// long edge, which is a few hundred kB. Drawing a photo on a canvas also
-// leaves its EXIF (place, time, phone) behind. An enhancement only: without
-// it, or when a browser cannot do it, the photos go as they are and the
-// server shrinks them (decks/photos.py).
-const EDGE = 1600;
+// A phone photo is 3 to 8 MB; the server cuts it into four tiles of 1600
+// pixels, so it needs the long edge the page names (`data-edge`), which is
+// under a megabyte. Drawing a photo on a canvas also leaves its EXIF (place,
+// time, phone) behind. An enhancement only: without it, or when a browser
+// cannot do it, the photos go as they are and the server shrinks them
+// (decks/photos.py).
+//
+// While the photos are read, the wait panel shows: a bar and its lines,
+// drawn by run-progress.js once the bar has its `data-expected`.
 const QUALITY = 0.85;
 
-async function shrink(file, index) {
+async function shrink(file, index, edge) {
   const bitmap = await createImageBitmap(file, {imageOrientation: "from-image"});
-  const scale = Math.min(1, EDGE / Math.max(bitmap.width, bitmap.height));
+  const scale = Math.min(1, edge / Math.max(bitmap.width, bitmap.height));
   const canvas = document.createElement("canvas");
   canvas.width = Math.round(bitmap.width * scale);
   canvas.height = Math.round(bitmap.height * scale);
@@ -30,6 +33,8 @@ document.addEventListener("DOMContentLoaded", () => {
   const button = form.querySelector("[data-photo-submit]");
   const status = form.querySelector("[data-photo-status]");
   const max = Number(input.dataset.maxPhotos);
+  const edge = Number(input.dataset.edge) || 2666;
+  const wait = form.querySelector("[data-photo-wait]");
   const label = button.textContent;
   let sending = false;
 
@@ -51,6 +56,10 @@ document.addEventListener("DOMContentLoaded", () => {
     sending = false;
     button.disabled = false;
     button.textContent = label;
+    if (wait) {
+      wait.hidden = true;
+      delete wait.querySelector("[data-run-progress]").dataset.expected;
+    }
   });
 
   form.addEventListener("submit", async (event) => {
@@ -59,8 +68,13 @@ document.addEventListener("DOMContentLoaded", () => {
     sending = true;
     button.disabled = true;
     button.textContent = button.dataset.busy;
+    if (wait) {
+      const bar = wait.querySelector("[data-run-progress]");
+      bar.dataset.expected = bar.dataset.wait;
+      wait.hidden = false;
+    }
     try {
-      const files = await Promise.all(Array.from(input.files, shrink));
+      const files = await Promise.all(Array.from(input.files, (file, index) => shrink(file, index, edge)));
       const shrunk = new DataTransfer();
       files.forEach((file) => shrunk.items.add(file));
       input.files = shrunk.files;

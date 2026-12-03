@@ -34,9 +34,14 @@ case "$ROLE" in
   web)
     wait_for_db
     python manage.py migrate --noinput
+    # Threads (B-14 PR 4): reading photos waits up to 45 s on Mistral; with
+    # threads that wait holds one of four threads, not a whole worker, and
+    # the worker's heartbeat goes on, so the 30 s timeout does not kill it.
     exec gunicorn goldfishlab.wsgi:application \
       --bind 0.0.0.0:8080 \
       --workers "${GUNICORN_WORKERS:-2}" \
+      --worker-class gthread \
+      --threads "${GUNICORN_THREADS:-4}" \
       --access-logfile - \
       --error-logfile -
     ;;

@@ -9,7 +9,8 @@ services:
     build: .
     command: >
       sh -c "python manage.py migrate --noinput &&
-             gunicorn goldfishlab.wsgi:application --bind 0.0.0.0:8080 --reload"
+             gunicorn goldfishlab.wsgi:application --bind 0.0.0.0:8080
+             --worker-class gthread --threads 4 --reload"
     environment:
       DJANGO_SETTINGS_MODULE: goldfishlab.settings.dev
       DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY}

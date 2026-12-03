@@ -4,12 +4,16 @@
 {% block description %}{% translate "Photograph your cards, check what was read, and save the deck." %}{% endblock %}
 {% block head %}
   <script src="{% static 'js/photo-upload.js' %}" defer></script>
+  <script src="{% static 'js/run-progress.js' %}" defer></script>
 {% endblock %}
 {% block content %}
   {% comment %}
     B-14, PR 2 (decks.photo_views.PhotoUploadView). The script shrinks the
     photos before they are sent; without it the server takes them as they are,
-    up to its ceiling (decks.photos).
+    up to its ceiling (decks.photos). While the photos are read (half a
+    minute at most) the simulation's bar and lines stand in for the button
+    (PR 4): static/js/run-progress.js draws them once photo-upload.js gives
+    the bar its `data-expected`; without a script the panel stays hidden.
   {% endcomment %}
   <h1 class="icon-host flex items-center gap-3 font-display text-3xl text-parchment-100">{% icon "import" %}{% translate "A deck from photos" %}</h1>
   <p class="mt-2 max-w-2xl text-parchment-200">
@@ -33,6 +37,7 @@
             <input type="file" name="photos" id="photos-input" class="dropzone-input" multiple required
                    accept="image/jpeg,image/png,image/webp"
                    data-max-photos="{{ max_photos }}"
+                   data-edge="{{ edge }}"
                    aria-describedby="photos-hint{% if error %} photos-error{% endif %}">
             <div class="dropzone-face" aria-hidden="true">
               <svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
@@ -80,6 +85,34 @@
                     data-busy="{% translate "Reading the photos…" %}">{% translate "Read the photos" %}</button>
             <span class="text-sm text-ink-700" data-photo-status role="status"
                   data-too-many="{% blocktranslate trimmed count count=max_photos %}At most {{ count }} photo at a time.{% plural %}At most {{ count }} photos at a time.{% endblocktranslate %}"></span>
+          </div>
+          <div class="mt-6" hidden data-photo-wait>
+            <div class="flex items-center gap-3"
+                 data-run-progress="photos"
+                 data-pct="0"
+                 data-elapsed="0"
+                 data-wait="{{ expected_seconds }}">
+              <div class="h-4 flex-1 border border-parchment-600 bg-parchment-200"
+                   role="progressbar"
+                   aria-valuemin="0"
+                   aria-valuemax="100"
+                   aria-label="{% translate "Reading the photos" %}">
+                <div class="run-progress-fill h-full bg-ink-800" data-run-fill style="width: 0%"></div>
+              </div>
+              <span class="tabular w-12 text-right text-ink-900" data-run-label></span>
+            </div>
+            <ul class="run-lines mt-3 text-sm italic text-ink-700" data-run-lines aria-hidden="true">
+              <li class="is-current">{% translate "Cutting the photos into tiles…" %}</li>
+              <li>{% translate "Reading the titles…" %}</li>
+              <li>{% translate "Squinting at the small print…" %}</li>
+              <li>{% translate "Looking past the glare…" %}</li>
+              <li>{% translate "Telling one Swamp from the next. They all look alike." %}</li>
+              <li>{% translate "A card seen twice is still one card." %}</li>
+              <li>{% translate "Skipping the type lines. Nobody plays “Basic Land”." %}</li>
+              <li>{% translate "Looking up every name in the card list…" %}</li>
+              <li>{% translate "Counting the basic lands…" %}</li>
+              <li>{% translate "Almost a deck…" %}</li>
+            </ul>
           </div>
         </form>
       {% endif %}

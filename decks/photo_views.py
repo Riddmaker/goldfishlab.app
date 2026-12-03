@@ -117,10 +117,10 @@ class PhotoUploadView(LoginRequiredMixin, View):
             return upgrade_prompt(request, exc)
         if _runs_today(request, count=False):
             raise Ratelimited
-        jpegs = []
+        pictures = []
         for number, upload in enumerate(files, start=1):
             try:
-                jpegs.append(photos.prepare(upload))
+                pictures.append(photos.prepare(upload))
             except photos.PhotoRefused as exc:
                 return self.page(request, gettext("Photo %(number)s: %(reason)s") % {
                     "number": number, "reason": exc}, status=400)
@@ -129,7 +129,7 @@ class PhotoUploadView(LoginRequiredMixin, View):
             request.user.save(update_fields=["photos_consent_since"])
         quotas.consume(request.user, _metric())
         try:
-            reading = photos.read(jpegs)
+            reading = photos.read(pictures)
         except mistral.MistralError:
             quotas.refund(request.user, _metric())
             return self.page(request, gettext(NOT_READ), status=503)
@@ -153,7 +153,8 @@ class PhotoUploadView(LoginRequiredMixin, View):
             "", metric=_metric(), limit=decision.limit, used=decision.used))
         return render(request, self.template_name, {
             "error": error, "decision": decision, "blocked": blocked,
-            "max_photos": photos.MAX_PHOTOS,
+            "max_photos": photos.MAX_PHOTOS, "edge": photos.EDGE,
+            "expected_seconds": photos.EXPECTED_SECONDS,
             "ask_consent": request.user.photos_consent_since is None,
         }, status=status)
 
@@ -241,12 +242,12 @@ class PhotoCheckView(LoginRequiredMixin, View):
             found = [card for card in OracleCard.objects.filter(front_name__icontains=query)
                      .order_by(F("edhrec_rank").asc(nulls_last=True), "front_name")
                      [:SEARCH_RESULTS] if str(card.pk) not in taken]
-        kept = sum(1 for row in held.rows if row.chosen) + len(added)
+        kept = sum(row.quantity for row in held.rows if row.chosen) + len(added)
         return render(request, self.template_name, {
             "pending": pending, "held": held, "added": added, "query": query,
             "found": found, "name": name, "kept": kept,
             "open_rows": [row for row in held.rows if not row.found],
-            "keep_as_read": photos.KEEP_AS_READ,
+            "keep_as_read": photos.KEEP_AS_READ, "deck_size": photos.DECK_SIZE,
         }, status=status)
 
 

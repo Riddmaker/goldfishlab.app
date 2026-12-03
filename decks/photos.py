@@ -41,6 +41,7 @@ import json
 import logging
 import math
 import re
+import time
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 
@@ -89,6 +90,12 @@ JPEG_QUALITY = 85
 TIMEOUT_SECONDS = 45
 #: Calls at a time: every tile of a full run. No 429 in 40 side by side.
 PARALLEL_CALLS = 40
+#: Seconds between two calls starting. The account may start 16.67 calls a
+#: second on Medium and use 500,000 tokens a minute (admin.mistral.ai, Limits,
+#: 2026-12-03); a run is about 2,700 tokens a tile, so the tokens allow five
+#: or six runs a minute, and this keeps the start of forty tiles under the
+#: calls a second (2.4 s for all of them).
+START_GAP = 0.06
 #: What a full run usually takes, for the bar on the upload page: the slowest
 #: of forty tiles, measured at about twenty seconds.
 EXPECTED_SECONDS = 25
@@ -296,7 +303,11 @@ def read(pictures: list[list[bytes]]) -> Reading:
     lost = 0
     # One thread per tile, so the slowest tile, not their sum, is the wait.
     with ThreadPoolExecutor(max_workers=max(1, min(PARALLEL_CALLS, len(jobs)))) as pool:
-        futures = [(number, pool.submit(ask, tile)) for number, tile in jobs]
+        futures = []
+        for index, (number, tile) in enumerate(jobs):
+            if index:
+                time.sleep(START_GAP)
+            futures.append((number, pool.submit(ask, tile)))
         for number, future in futures:
             try:
                 seen.extend(future.result())

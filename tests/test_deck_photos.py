@@ -318,14 +318,19 @@ def test_without_basic_lands_nothing_is_filled(catalogue, answers):
 
 
 @pytest.mark.django_db
-def test_tiles_of_all_photos_are_asked_side_by_side(catalogue, answers):
+def test_tiles_of_all_photos_are_asked_side_by_side(catalogue, answers, monkeypatch):
     for name in (b"a", b"b", b"c", b"d", b"e"):
         answers[name] = [("Sol Ring", "Sol Ring", 1)]
+
+    gaps = []
+    monkeypatch.setattr(photos.time, "sleep", gaps.append)
 
     reading = photos.read([[b"a", b"b", b"c", b"d"], [b"e"]])
 
     assert [r.row.quantity for r in reading.report.resolved] == [1]
     assert reading.photos == 2 and reading.failed == []
+    # Under Mistral's 16.67 calls a second: each start a little after the last.
+    assert gaps == [photos.START_GAP] * 4 and 1 / photos.START_GAP < 16.67
 
 
 # --- 3. the allowance ----------------------------------------------------------

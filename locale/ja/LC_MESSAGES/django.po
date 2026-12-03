@@ -16164,3 +16164,63 @@ msgid_plural ""
 "were left out. Take them again with fewer cards per photo."
 msgstr[0] ""
 "写真%(numbers)sはカードが多すぎてカード名を読み取れないため、そのカードは除外しました。1枚の写真に写すカードを減らして撮り直してください。"
+
+#: templates/decks/photos_check.html
+#, python-format
+msgid "%(count)s sure"
+msgid_plural "%(count)s sure"
+msgstr[0] "確実 %(count)s枚"
+
+#: templates/decks/photos_check.html
+#, python-format
+msgid "%(count)s likely"
+msgid_plural "%(count)s likely"
+msgstr[0] "ほぼ確実 %(count)s枚"
+
+#: templates/decks/photos_check.html
+#, python-format
+msgid "%(count)s to check, at the bottom"
+msgid_plural "%(count)s to check, at the bottom"
+msgstr[0] "要確認 %(count)s枚(いちばん下)"
+
+#: templates/decks/_photo_confidence.html
+msgid "sure:"
+msgstr "確実:"
+
+#: templates/decks/_photo_confidence.html
+msgid "likely:"
+msgstr "ほぼ確実:"
+
+#: templates/decks/_photo_confidence.html
+msgid "to check:"
+msgstr "要確認:"
+
+#: templates/decks/_photo_printing.html
+#, python-format
+msgid "Which printing of %(name)s is yours?"
+msgstr "あなたの%(name)sはどの版ですか?"
+
+#: templates/decks/_photo_printing.html
+msgid "The printings could not be fetched just now. Try again in a minute."
+msgstr "今は版を取得できませんでした。1分後にもう一度お試しください。"
+
+#: templates/decks/_photo_printing.html
+msgid "No particular printing"
+msgstr "版を指定しない"
+
+#: templates/decks/_photo_printing.html
+msgid "Take this printing"
+msgstr "この版にする"
+
+#: templates/decks/_photo_printing.html
+#, python-format
+msgid "The %(shown)s newest of %(total)s printings."
+msgstr "全%(total)s版のうち新しい%(shown)s版。"
+
+#: templates/decks/_photo_printing.html
+msgid "Other printing"
+msgstr "別の版"
+
+#: templates/decks/_photo_printing.html
+msgid "Choose printing"
+msgstr "版を選ぶ"

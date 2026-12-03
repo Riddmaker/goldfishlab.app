@@ -18229,3 +18229,67 @@ msgstr[0] ""
 msgstr[1] ""
 "As fotos %(numbers)s mostram cartas demais para ler os títulos, então as "
 "cartas delas ficaram de fora. Tire-as de novo com menos cartas por foto."
+
+#: templates/decks/photos_check.html
+#, python-format
+msgid "%(count)s sure"
+msgid_plural "%(count)s sure"
+msgstr[0] "%(count)s certa"
+msgstr[1] "%(count)s certas"
+
+#: templates/decks/photos_check.html
+#, python-format
+msgid "%(count)s likely"
+msgid_plural "%(count)s likely"
+msgstr[0] "%(count)s provável"
+msgstr[1] "%(count)s prováveis"
+
+#: templates/decks/photos_check.html
+#, python-format
+msgid "%(count)s to check, at the bottom"
+msgid_plural "%(count)s to check, at the bottom"
+msgstr[0] "%(count)s para conferir, no fim"
+msgstr[1] "%(count)s para conferir, no fim"
+
+#: templates/decks/_photo_confidence.html
+msgid "sure:"
+msgstr "certa:"
+
+#: templates/decks/_photo_confidence.html
+msgid "likely:"
+msgstr "provável:"
+
+#: templates/decks/_photo_confidence.html
+msgid "to check:"
+msgstr "para conferir:"
+
+#: templates/decks/_photo_printing.html
+#, python-format
+msgid "Which printing of %(name)s is yours?"
+msgstr "Qual impressão de %(name)s é a sua?"
+
+#: templates/decks/_photo_printing.html
+msgid "The printings could not be fetched just now. Try again in a minute."
+msgstr ""
+"Não foi possível buscar as impressões agora. Tente de novo em um minuto."
+
+#: templates/decks/_photo_printing.html
+msgid "No particular printing"
+msgstr "Nenhuma impressão específica"
+
+#: templates/decks/_photo_printing.html
+msgid "Take this printing"
+msgstr "Usar esta impressão"
+
+#: templates/decks/_photo_printing.html
+#, python-format
+msgid "The %(shown)s newest of %(total)s printings."
+msgstr "As %(shown)s mais recentes de %(total)s impressões."
+
+#: templates/decks/_photo_printing.html
+msgid "Other printing"
+msgstr "Outra impressão"
+
+#: templates/decks/_photo_printing.html
+msgid "Choose printing"
+msgstr "Escolher impressão"

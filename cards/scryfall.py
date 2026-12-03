@@ -28,6 +28,7 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
+import uuid
 from collections.abc import Iterator
 from dataclasses import dataclass
 from datetime import datetime
@@ -39,6 +40,7 @@ from django.utils.dateparse import parse_datetime
 BULK_ENDPOINT = "https://api.scryfall.com/bulk-data"
 SETS_ENDPOINT = "https://api.scryfall.com/sets"
 COLLECTION_ENDPOINT = "https://api.scryfall.com/cards/collection"
+SEARCH_ENDPOINT = "https://api.scryfall.com/cards/search"
 
 # `/cards/collection` takes at most this many identifiers per request, and is
 # one of the endpoints Scryfall asks to be called more slowly than the rest.
@@ -199,6 +201,24 @@ def collection(identifiers: list[dict], *, timeout: int = 10) -> list[dict]:
             payload = json.load(response)
         cards.extend(card for card in payload.get("data") or [] if isinstance(card, dict))
     return cards
+
+
+def prints(oracle_id: uuid.UUID, *, timeout: int = 10) -> tuple[list[dict], int]:
+    """The printings of one card, newest first: the first page of Scryfall's
+    search (at most 175) and how many there are in all.
+
+    For the photo import's "Other printing" (B-24): one request when the
+    person asks, never the catalogue. The query is built from the card's
+    UUID only, so nothing a person typed reaches Scryfall.
+    """
+    query = urllib.parse.urlencode({"q": f"oracleid:{uuid.UUID(str(oracle_id))}",
+                                    "unique": "prints", "order": "released", "dir": "desc"})
+    with _open(f"{SEARCH_ENDPOINT}?{query}", accept="application/json", timeout=timeout,
+               retries=2) as response:
+        payload = json.load(response)
+    cards = [card for card in payload.get("data") or [] if isinstance(card, dict)]
+    total = payload.get("total_cards")
+    return cards, total if isinstance(total, int) and total >= len(cards) else len(cards)
 
 
 def stream_jsonl(source: str | Path, *, timeout: int = 300) -> Iterator[dict]:

@@ -47,13 +47,15 @@ from dataclasses import dataclass, field
 from typing import NamedTuple
 
 from django.conf import settings
+from django.core.cache import cache
 from django.core.files.uploadhandler import MemoryFileUploadHandler, StopUpload
 from django.db.models import Q
 from django.utils.translation import gettext_lazy as _
 from PIL import Image, ImageOps, UnidentifiedImageError
 
-from cards.models import OracleCard
-from decks import resolve
+from cards import scryfall
+from cards.models import OracleCard, _images
+from decks import printing_art, resolve
 from decks.analysis import unlimited
 from decks.importers.base import ParsedRow
 from decks.models import PendingImport
@@ -237,6 +239,9 @@ class Seen:
     name: str
     printed: str
     count: int
+    #: Where: `"photo:tile"`. The tiles overlap, so a card read right is often
+    #: named on two of them (`Row.confidence`).
+    at: str = ""
 
 
 def parse(content: str) -> list[Seen]:
@@ -329,7 +334,7 @@ def read(pictures: list[list[bytes]]) -> Reading:
         mistral.MistralError: no tile could be read.
     """
     jobs = [(number, tile) for number, tiles in enumerate(pictures, start=1) for tile in tiles]
-    answers: dict[int, list[Answer]] = {number: [] for number, _ in jobs}
+    answers: dict[int, list[tuple[int, Answer]]] = {number: [] for number, _ in jobs}
     failed: set[int] = set()
     lost = 0
     # One thread per tile, so the slowest tile, not their sum, is the wait.
@@ -338,19 +343,21 @@ def read(pictures: list[list[bytes]]) -> Reading:
         for index, (number, tile) in enumerate(jobs):
             if index:
                 time.sleep(START_GAP)
-            futures.append((number, pool.submit(ask, tile)))
-        for number, future in futures:
+            futures.append((number, index, pool.submit(ask, tile)))
+        for number, index, future in futures:
             try:
-                answers[number].append(future.result())
+                answers[number].append((index, future.result()))
             except mistral.MistralError as exc:
                 logger.warning("photo %d of %d not read in full: %s", number, len(pictures), exc)
                 failed.add(number)
                 lost += 1
     if jobs and lost == len(jobs):
         raise mistral.MistralError("no photo could be read")
-    crowded = sorted(number for number, said in answers.items() if _crowded(said))
-    seen = [item for number, said in answers.items() if number not in crowded
-            for answer in said for item in answer.cards]
+    crowded = sorted(number for number, said in answers.items()
+                     if _crowded([answer for _, answer in said]))
+    seen = [Seen(item.name, item.printed, item.count, f"{number}:{index}")
+            for number, said in answers.items() if number not in crowded
+            for index, answer in said for item in answer.cards]
     report, filled = fill_basics(_resolve(seen))
     return Reading(report=report, photos=len(pictures),
                    failed=sorted(failed.difference(crowded)), basics_filled=filled,
@@ -366,7 +373,7 @@ def _resolve(seen: list[Seen]) -> resolve.ResolutionReport:
     """The names through the import's ladder, the printed title as a second
     try, then one row per card."""
     rows = [ParsedRow(line_number=i, name=item.name, quantity=item.count,
-                      extra={"printed": item.printed})
+                      extra={"printed": item.printed, "at": {item.at} - {""}})
             for i, item in enumerate(seen, start=1)]
     report = resolve.resolve(rows)
     retry = [r for r in report.unresolved if r.row.extra.get("printed")
@@ -417,6 +424,8 @@ def _merge(report: resolve.ResolutionReport) -> resolve.ResolutionReport:
                else "?" + resolution.row.name.casefold())
         if key in merged:
             merged[key].row.quantity += resolution.row.quantity
+            merged[key].row.extra["at"] = (merged[key].row.extra.get("at", set())
+                                           | resolution.row.extra.get("at", set()))
         else:
             merged[key] = resolution
     # A card seen on two photos is one card; so is a name nobody could
@@ -473,6 +482,7 @@ def hold(owner, reading: Reading) -> PendingImport:
         "quantity": r.row.quantity,
         "card": str(r.card.pk) if r.card else None,
         "suggestions": r.suggestions,
+        "sightings": len(r.row.extra.get("at", ())),
     } for r in reading.report.resolutions]
     PendingImport.objects.filter(owner=owner, kind=PendingImport.Kind.PHOTOS).delete()
     return PendingImport.objects.create(
@@ -480,6 +490,71 @@ def hold(owner, reading: Reading) -> PendingImport:
         text=json.dumps({"photos": reading.photos, "failed": reading.failed,
                          "crowded": reading.crowded,
                          "basics_filled": reading.basics_filled, "rows": rows}))
+
+
+#: The printings offered for one card, newest first: enough to find one's
+#: own, few enough for a phone (a basic land has hundreds).
+PRINTS_SHOWN = 60
+#: How long a card's printings are kept after Scryfall gave them.
+PRINTS_SECONDS = 24 * 3600
+
+
+@dataclass(frozen=True)
+class Printing:
+    """One printing of a card, as the check page offers it (B-24)."""
+
+    id: str
+    set: str
+    number: str
+    set_name: str
+    image: str
+
+    @property
+    def code(self) -> str:
+        return f"{self.set.upper()} {self.number}"
+
+
+def printings(card: OracleCard) -> tuple[list[Printing], int] | None:
+    """The newest `PRINTS_SHOWN` printings of `card` and how many it has, or
+    None while Scryfall cannot be reached. Kept a day per card, so a person
+    going back and forth asks Scryfall once.
+
+    The model cannot read a printing off a photo: on the owner's photos
+    (2026-12-03) it named the right set and number for 0 of 295 cards, at
+    full resolution 4 of 292, and made the rest up. So the person picks it.
+    """
+    key = f"photos:prints:{card.pk}"
+    kept = cache.get(key)
+    if kept is None:
+        try:
+            found, total = scryfall.prints(card.pk)
+        except (scryfall.ScryfallError, OSError, ValueError) as exc:
+            logger.warning("printings of a card not reachable: %s", exc)
+            return None
+        shown = [p for p in map(_printing, found) if p and p["oracle"] == str(card.pk)]
+        kept = ([{k: v for k, v in p.items() if k != "oracle"} for p in shown[:PRINTS_SHOWN]],
+                max(total, len(shown)))
+        cache.set(key, kept, PRINTS_SECONDS)
+    return [Printing(**p) for p in kept[0]], kept[1]
+
+
+def _printing(card: dict) -> dict | None:
+    """One Scryfall card as a printing to offer, every value checked against
+    its shape before it reaches a page or an import line; else None."""
+    shape = printing_art._shape({"set": card.get("set"), "number": card.get("collector_number")})
+    printing_id = str(card.get("id") or "").lower()
+    image = str(_images(card).get("small") or "")
+    if (not shape or shape[0] != "number" or not printing_art._UUID.fullmatch(printing_id)
+            or not image.startswith(printing_art.ART_HOST)):
+        return None
+    return {"id": printing_id, "set": shape[1], "number": shape[2],
+            "set_name": str(card.get("set_name") or "")[:NAME_MAX], "image": image,
+            "oracle": printing_art._oracle_id(card)}
+
+
+#: How sure the reading of a row is (`Row.confidence`), surest first.
+SURE, LIKELY, CHECK = "sure", "likely", "check"
+_RANK = {SURE: 0, LIKELY: 1, CHECK: 2}
 
 
 @dataclass
@@ -497,10 +572,32 @@ class Row:
     #: "Not this card" was pressed: other cards are offered.
     opened: bool = False
     neighbours: list[OracleCard] | None = None
+    #: On how many tiles the card was named.
+    sightings: int = 1
+    #: The printing chosen: a Scryfall id from `prints`, or "".
+    printing: str = ""
+    #: "Choose printing" was pressed: the printings are offered.
+    choosing: bool = False
+    #: The card's printings, fetched when offered or chosen; None while
+    #: Scryfall cannot be reached.
+    prints: list[Printing] | None = None
+    prints_total: int = 0
 
     @property
     def found(self) -> bool:
         return self.card is not None
+
+    @property
+    def confidence(self) -> str:
+        """`SURE`: named as the card is called, on two tiles or more - the
+        tiles overlap, and on the owner's photos (2026-12-03) every card named
+        twice was right, all eight wrong ones were named once. `LIKELY`: named
+        as it is called, once. `CHECK`: not found, or found under another name.
+        The model's own word on how sure it is told nothing: it was sure of
+        all eight wrong cards."""
+        if not self.found or self.read_differently:
+            return CHECK
+        return SURE if self.sightings >= 2 else LIKELY
 
     @property
     def options(self) -> list[tuple[str, OracleCard, bool]]:
@@ -513,6 +610,12 @@ class Row:
                 seen.add(card.pk)
                 out.append((str(card.pk), card, self.chosen == str(card.pk)))
         return out
+
+    @property
+    def chosen_printing(self) -> Printing | None:
+        """The printing chosen, if it is one of the card's; anything else
+        posted is not a printing."""
+        return next((p for p in self.prints or [] if p.id == self.printing), None)
 
     @property
     def keeps_card(self) -> bool:
@@ -552,10 +655,11 @@ def load(pending: PendingImport) -> Held:
         rows.append(Row(
             index=index, name=row["name"], printed=row["printed"], card=card,
             suggestions=[by_name[name] for name in row["suggestions"] if name in by_name],
-            chosen=str(card.pk) if card else KEEP_AS_READ, quantity=row["quantity"]))
-    # The rows to look at first: what was not found, then what was read
-    # differently from the card found, then the rest by name.
-    rows.sort(key=lambda row: (row.found, not row.read_differently,
+            chosen=str(card.pk) if card else KEEP_AS_READ, quantity=row["quantity"],
+            sightings=row.get("sightings", 1)))
+    # The surest first, so the list earns trust; what needs a look last
+    # (owner 2026-12-03), and the page links down to it.
+    rows.sort(key=lambda row: (_RANK[row.confidence],
                                (row.card.name if row.card else row.name).casefold()))
     return Held(photos=data["photos"], failed=data["failed"], rows=rows,
                 basics_filled=data.get("basics_filled", False),
@@ -586,12 +690,14 @@ def deck_text(rows: list[Row], added: list[OracleCard]) -> str:
         elif row.chosen:
             card = by_id.get(row.chosen) or OracleCard.objects.filter(pk=row.chosen).first()
             if card is not None:
-                lines.append(f"{row.quantity} {card.name}")
+                printing = row.chosen_printing if card == row.card else None
+                tail = f" ({printing.set}) {printing.number}" if printing else ""
+                lines.append(f"{row.quantity} {card.name}{tail}")
     lines += [f"1 {card.name}" for card in added]
     return "\n".join(lines)
 
 
-__all__ = ["CROWDED", "DECK_SIZE", "EDGE", "KEEP_AS_READ", "MAX_PHOTOS", "MemoryOnlyUploadHandler",
-           "Answer", "PhotoRefused", "Reading", "Row", "Seen", "deck_text", "fill_basics", "hold",
-           "is_basic", "load", "messages", "neighbours", "parse", "prepare", "read",
-           "tile_boxes", "visible"]
+__all__ = ["Answer", "CHECK", "CROWDED", "DECK_SIZE", "deck_text", "EDGE", "fill_basics", "hold",
+           "is_basic", "KEEP_AS_READ", "LIKELY", "load", "MAX_PHOTOS", "MemoryOnlyUploadHandler",
+           "messages", "neighbours", "parse", "PhotoRefused", "prepare", "read", "Reading", "Row",
+           "Seen", "SURE", "tile_boxes", "visible"]

@@ -191,8 +191,10 @@ class PhotoCheckView(LoginRequiredMixin, View):
         action = data.get("action", "")
         if action.startswith("wrong-"):
             opened.add(action.removeprefix("wrong-"))
+        choosing = action.removeprefix("prints-") if action.startswith("prints-") else ""
         for row in held.rows:
             self.apply(row, data, opened)
+            row.choosing = row.found and str(row.index) == choosing
         added = list(OracleCard.objects.filter(
             pk__in=[value for value in data.getlist("add") if _uuid(value)])[:MAX_ADDED])
         name = data.get("name", "").strip()[:120]
@@ -209,6 +211,8 @@ class PhotoCheckView(LoginRequiredMixin, View):
             chosen = ""
         row.chosen = chosen
         row.opened = str(row.index) in opened
+        printing = data.get(f"print-{row.index}", "")
+        row.printing = printing.lower() if _uuid(printing) else ""
         try:
             row.quantity = min(max(int(data.get(f"qty-{row.index}", row.quantity)), 1),
                                photos.COUNT_MAX)
@@ -216,6 +220,7 @@ class PhotoCheckView(LoginRequiredMixin, View):
             pass
 
     def save(self, request, pending, held, added, name):
+        _fetch_printings(held)
         text = photos.deck_text(held.rows, added)
         if not text:
             messages.error(request, gettext("Keep at least one card to save a deck."))
@@ -235,6 +240,7 @@ class PhotoCheckView(LoginRequiredMixin, View):
         return imported(request, outcome)
 
     def page(self, request, pending, held, added, query, name, status=200):
+        _fetch_printings(held)
         for row in held.rows:
             if row.opened or (row.found and row.chosen not in ("", str(row.card.pk),
                                                                photos.KEEP_AS_READ)):
@@ -247,12 +253,30 @@ class PhotoCheckView(LoginRequiredMixin, View):
                      .order_by(F("edhrec_rank").asc(nulls_last=True), "front_name")
                      [:SEARCH_RESULTS] if str(card.pk) not in taken]
         kept = sum(row.quantity for row in held.rows if row.chosen) + len(added)
+        found_rows = [row for row in held.rows if row.found]
+        sure = {level: sum(1 for row in found_rows if row.confidence == level)
+                for level in (photos.SURE, photos.LIKELY, photos.CHECK)}
+        first_check = next((row.index for row in found_rows
+                            if row.confidence == photos.CHECK), None)
         return render(request, self.template_name, {
             "pending": pending, "held": held, "added": added, "query": query,
             "found": found, "name": name, "kept": kept,
             "open_rows": [row for row in held.rows if not row.found],
+            "sure": sure, "first_check": first_check,
+            "to_check": sure[photos.CHECK] + sum(1 for row in held.rows if not row.found),
             "keep_as_read": photos.KEEP_AS_READ, "deck_size": photos.DECK_SIZE,
         }, status=status)
+
+
+def _fetch_printings(held: photos.Held) -> None:
+    """The printings of the rows that offer or keep one; a printing posted
+    that is not one of the card's is dropped."""
+    for row in held.rows:
+        if row.found and (row.choosing or row.printing):
+            offered = photos.printings(row.card)
+            row.prints, row.prints_total = offered if offered else (None, 0)
+            if offered and not row.chosen_printing:
+                row.printing = ""
 
 
 def _uuid(value: str) -> bool:

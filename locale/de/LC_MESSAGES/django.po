@@ -18429,3 +18429,68 @@ msgstr[1] ""
 "Auf den Fotos %(numbers)s sind zu viele Karten, um ihre Titel zu lesen; ihre"
 " Karten wurden weggelassen. Mach sie noch einmal, mit weniger Karten pro "
 "Foto."
+
+#: templates/decks/photos_check.html
+#, python-format
+msgid "%(count)s sure"
+msgid_plural "%(count)s sure"
+msgstr[0] "%(count)s sicher"
+msgstr[1] "%(count)s sicher"
+
+#: templates/decks/photos_check.html
+#, python-format
+msgid "%(count)s likely"
+msgid_plural "%(count)s likely"
+msgstr[0] "%(count)s wahrscheinlich"
+msgstr[1] "%(count)s wahrscheinlich"
+
+#: templates/decks/photos_check.html
+#, python-format
+msgid "%(count)s to check, at the bottom"
+msgid_plural "%(count)s to check, at the bottom"
+msgstr[0] "%(count)s bitte prüfen, ganz unten"
+msgstr[1] "%(count)s bitte prüfen, ganz unten"
+
+#: templates/decks/_photo_confidence.html
+msgid "sure:"
+msgstr "sicher:"
+
+#: templates/decks/_photo_confidence.html
+msgid "likely:"
+msgstr "wahrscheinlich:"
+
+#: templates/decks/_photo_confidence.html
+msgid "to check:"
+msgstr "bitte prüfen:"
+
+#: templates/decks/_photo_printing.html
+#, python-format
+msgid "Which printing of %(name)s is yours?"
+msgstr "Welcher Druck von %(name)s ist deiner?"
+
+#: templates/decks/_photo_printing.html
+msgid "The printings could not be fetched just now. Try again in a minute."
+msgstr ""
+"Die Drucke konnten gerade nicht geholt werden. Versuch es in einer Minute "
+"noch einmal."
+
+#: templates/decks/_photo_printing.html
+msgid "No particular printing"
+msgstr "Kein bestimmter Druck"
+
+#: templates/decks/_photo_printing.html
+msgid "Take this printing"
+msgstr "Diesen Druck nehmen"
+
+#: templates/decks/_photo_printing.html
+#, python-format
+msgid "The %(shown)s newest of %(total)s printings."
+msgstr "Die %(shown)s neuesten von %(total)s Drucken."
+
+#: templates/decks/_photo_printing.html
+msgid "Other printing"
+msgstr "Anderer Druck"
+
+#: templates/decks/_photo_printing.html
+msgid "Choose printing"
+msgstr "Druck wählen"

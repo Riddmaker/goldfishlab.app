@@ -347,6 +347,17 @@ def test_a_photo_of_too_many_cards_is_left_out_and_named(catalogue, answers):
     assert reading.crowded == [1] and reading.failed == []
 
 
+def test_where_each_card_was_named_is_kept_for_how_sure_it_is(catalogue, answers):
+    answers[b"left"] = [("Sol Ring", "Sol Ring", 1)]
+    answers[b"right"] = [("Sol Ring", "Sol Ring", 1), ("Blood Artist", "Blood Artist", 1)]
+    answers[b"other"] = [("Blood Artist", "Blood Artist", 1)]
+
+    reading = photos.read([[b"left", b"right"], [b"other"]])
+
+    at = {r.card.name: r.row.extra["at"] for r in reading.report.resolved}
+    assert at == {"Sol Ring": {"1:0", "1:1"}, "Blood Artist": {"1:1", "2:2"}}
+
+
 def test_a_photo_that_does_not_say_how_many_it_saw_counts(catalogue, answers):
     answers[b"a"] = [("Sol Ring", "Sol Ring", 1)]
 

@@ -14,6 +14,7 @@ What these tests are for, in order of how much they matter:
 """
 
 import io
+import json
 import uuid
 
 import pytest
@@ -318,13 +319,71 @@ def _rows(pending):
             for row in photos.load(pending).rows}
 
 
-def test_what_was_not_found_comes_first_with_its_suggestions(held):
-    rows = photos.load(held).rows
+def test_what_was_not_found_keeps_its_suggestions(held):
+    rows = {row.name: row for row in photos.load(held).rows}
 
-    assert [row.name for row in rows[:2]] == ["Gravetrawler", "Totally Made Up"]
-    assert rows[0].suggestions[0].name == "Gravecrawler"
-    assert rows[0].chosen == photos.KEEP_AS_READ
-    assert {row.card.name for row in rows[2:]} == {"Sol Ring", "Lightning Strike", "Swamp"}
+    assert rows["Gravetrawler"].suggestions[0].name == "Gravecrawler"
+    assert rows["Gravetrawler"].chosen == photos.KEEP_AS_READ
+    assert rows["Gravetrawler"].confidence == photos.CHECK
+
+
+@pytest.fixture
+def sighted(owner):
+    """Sol Ring named on two overlapping tiles, Swamp on one, Lightning
+    Strike found under another name, one title not found."""
+    _card("Lightning Strike")
+    seen = [photos.Seen("Sol Ring", "Sol Ring", 1, "1:0"),
+            photos.Seen("Sol Ring", "Sol Ring", 1, "1:1"),
+            photos.Seen("Swamp", "Swamp", 1, "1:2"),
+            photos.Seen("Lightnin Strike", "Lightning Strike", 1, "1:3"),
+            photos.Seen("Totally Made Up", "", 1, "1:3")]
+    return photos.hold(owner, photos.Reading(report=photos._resolve(seen), photos=1, failed=[]))
+
+
+def test_the_surest_cards_come_first_and_what_needs_a_look_last(sighted):
+    rows = photos.load(sighted).rows
+
+    assert [(row.card.name if row.card else row.name, row.confidence) for row in rows] == [
+        ("Sol Ring", photos.SURE), ("Swamp", photos.LIKELY),
+        ("Lightning Strike", photos.CHECK), ("Totally Made Up", photos.CHECK)]
+
+
+def test_the_page_counts_how_sure_and_links_down_to_what_to_check(signed_in, sighted):
+    body = signed_in.get(sighted.get_absolute_url()).content.decode()
+
+    assert "1 sure" in body and "1 likely" in body and "2 to check, at the bottom" in body
+    # The first card to check carries the anchor; the titles not found come
+    # after the found cards.
+    anchor = body.index('id="to-check"')
+    first_check = body.index('data-confidence-level="check"')
+    assert body.rindex("<li", 0, anchor) == body.rindex("<li", 0, first_check)
+    assert body.count('id="to-check"') == 1
+    assert body.index('data-confidence-level="check"') < body.index('id="open-heading"')
+    assert body.index('id="found-heading"') < body.index('id="open-heading"')
+
+
+def test_without_a_card_to_check_the_titles_not_found_carry_the_anchor(signed_in, owner):
+    seen = [photos.Seen("Sol Ring", "Sol Ring", 1, "1:0"),
+            photos.Seen("Totally Made Up", "", 1, "1:0")]
+    pending = photos.hold(owner, photos.Reading(report=photos._resolve(seen), photos=1, failed=[]))
+
+    body = signed_in.get(pending.get_absolute_url()).content.decode()
+
+    assert 'href="#open-heading"' in body and 'id="to-check"' not in body
+    assert "1 to check, at the bottom" in body
+
+
+def test_a_reading_held_before_sightings_counts_as_likely(owner):
+    pending = photos.hold(owner, photos.Reading(report=photos._resolve(
+        [photos.Seen("Sol Ring", "Sol Ring", 1)]), photos=1, failed=[]))
+    data = json.loads(pending.text)
+    for row in data["rows"]:
+        del row["sightings"]
+    pending.text = json.dumps(data)
+
+    (row,) = photos.load(pending).rows
+
+    assert row.sightings == 1 and row.confidence == photos.LIKELY
 
 
 def test_the_count_is_of_cards_and_names_estimated_basics(signed_in, owner):

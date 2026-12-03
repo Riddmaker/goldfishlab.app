@@ -18540,3 +18540,71 @@ msgstr[1] ""
 msgstr[2] ""
 "Las fotos %(numbers)s muestran demasiadas cartas para leer sus títulos, así "
 "que se han dejado fuera sus cartas. Repítelas con menos cartas por foto."
+
+#: templates/decks/photos_check.html
+#, python-format
+msgid "%(count)s sure"
+msgid_plural "%(count)s sure"
+msgstr[0] "%(count)s segura"
+msgstr[1] "%(count)s seguras"
+msgstr[2] "%(count)s seguras"
+
+#: templates/decks/photos_check.html
+#, python-format
+msgid "%(count)s likely"
+msgid_plural "%(count)s likely"
+msgstr[0] "%(count)s probable"
+msgstr[1] "%(count)s probables"
+msgstr[2] "%(count)s probables"
+
+#: templates/decks/photos_check.html
+#, python-format
+msgid "%(count)s to check, at the bottom"
+msgid_plural "%(count)s to check, at the bottom"
+msgstr[0] "%(count)s por revisar, al final"
+msgstr[1] "%(count)s por revisar, al final"
+msgstr[2] "%(count)s por revisar, al final"
+
+#: templates/decks/_photo_confidence.html
+msgid "sure:"
+msgstr "segura:"
+
+#: templates/decks/_photo_confidence.html
+msgid "likely:"
+msgstr "probable:"
+
+#: templates/decks/_photo_confidence.html
+msgid "to check:"
+msgstr "por revisar:"
+
+#: templates/decks/_photo_printing.html
+#, python-format
+msgid "Which printing of %(name)s is yours?"
+msgstr "¿Qué impresión de %(name)s es la tuya?"
+
+#: templates/decks/_photo_printing.html
+msgid "The printings could not be fetched just now. Try again in a minute."
+msgstr ""
+"Ahora mismo no se han podido cargar las impresiones. Vuelve a intentarlo en "
+"un minuto."
+
+#: templates/decks/_photo_printing.html
+msgid "No particular printing"
+msgstr "Ninguna impresión en concreto"
+
+#: templates/decks/_photo_printing.html
+msgid "Take this printing"
+msgstr "Usar esta impresión"
+
+#: templates/decks/_photo_printing.html
+#, python-format
+msgid "The %(shown)s newest of %(total)s printings."
+msgstr "Las %(shown)s más recientes de %(total)s impresiones."
+
+#: templates/decks/_photo_printing.html
+msgid "Other printing"
+msgstr "Otra impresión"
+
+#: templates/decks/_photo_printing.html
+msgid "Choose printing"
+msgstr "Elegir impresión"

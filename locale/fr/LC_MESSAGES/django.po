@@ -18592,3 +18592,68 @@ msgstr[0] ""
 msgstr[1] ""
 "Les photos %(numbers)s montrent trop de cartes pour en lire les titres : "
 "leurs cartes ont été écartées. Reprenez-les avec moins de cartes par photo."
+
+#: templates/decks/photos_check.html
+#, python-format
+msgid "%(count)s sure"
+msgid_plural "%(count)s sure"
+msgstr[0] "%(count)s sûre"
+msgstr[1] "%(count)s sûres"
+
+#: templates/decks/photos_check.html
+#, python-format
+msgid "%(count)s likely"
+msgid_plural "%(count)s likely"
+msgstr[0] "%(count)s probable"
+msgstr[1] "%(count)s probables"
+
+#: templates/decks/photos_check.html
+#, python-format
+msgid "%(count)s to check, at the bottom"
+msgid_plural "%(count)s to check, at the bottom"
+msgstr[0] "%(count)s à vérifier, tout en bas"
+msgstr[1] "%(count)s à vérifier, tout en bas"
+
+#: templates/decks/_photo_confidence.html
+msgid "sure:"
+msgstr "sûre :"
+
+#: templates/decks/_photo_confidence.html
+msgid "likely:"
+msgstr "probable :"
+
+#: templates/decks/_photo_confidence.html
+msgid "to check:"
+msgstr "à vérifier :"
+
+#: templates/decks/_photo_printing.html
+#, python-format
+msgid "Which printing of %(name)s is yours?"
+msgstr "Quelle impression de %(name)s est la vôtre ?"
+
+#: templates/decks/_photo_printing.html
+msgid "The printings could not be fetched just now. Try again in a minute."
+msgstr ""
+"Les impressions n’ont pas pu être chargées pour l’instant. Réessayez dans "
+"une minute."
+
+#: templates/decks/_photo_printing.html
+msgid "No particular printing"
+msgstr "Aucune impression en particulier"
+
+#: templates/decks/_photo_printing.html
+msgid "Take this printing"
+msgstr "Prendre cette impression"
+
+#: templates/decks/_photo_printing.html
+#, python-format
+msgid "The %(shown)s newest of %(total)s printings."
+msgstr "Les %(shown)s plus récentes sur %(total)s impressions."
+
+#: templates/decks/_photo_printing.html
+msgid "Other printing"
+msgstr "Autre impression"
+
+#: templates/decks/_photo_printing.html
+msgid "Choose printing"
+msgstr "Choisir l’impression"

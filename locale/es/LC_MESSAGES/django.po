@@ -18608,3 +18608,20 @@ msgstr "Otra impresión"
 #: templates/decks/_photo_printing.html
 msgid "Choose printing"
 msgstr "Elegir impresión"
+
+#: templates/decks/_photo_printing.html
+msgid "Set"
+msgstr "Expansión"
+
+#: templates/decks/_photo_printing.html
+msgid "Newest printings"
+msgstr "Impresiones más recientes"
+
+#: templates/decks/_photo_printing.html
+#, python-format
+msgid ""
+"The %(shown)s newest of %(total)s printings. An older one: pick its set "
+"above."
+msgstr ""
+"Las %(shown)s más recientes de %(total)s impresiones. Para una más antigua, "
+"elige su expansión arriba."

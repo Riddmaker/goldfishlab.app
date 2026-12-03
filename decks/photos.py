@@ -508,6 +508,8 @@ class Printing:
     number: str
     set_name: str
     image: str
+    #: The year it came out, "" if Scryfall gave none.
+    year: str = ""
 
     @property
     def code(self) -> str:
@@ -515,15 +517,15 @@ class Printing:
 
 
 def printings(card: OracleCard) -> tuple[list[Printing], int] | None:
-    """The newest `PRINTS_SHOWN` printings of `card` and how many it has, or
-    None while Scryfall cannot be reached. Kept a day per card, so a person
-    going back and forth asks Scryfall once.
+    """Every printing of `card`, newest first, and how many it has, or None
+    while Scryfall cannot be reached. Kept a day per card, so a person going
+    back and forth asks Scryfall once: a basic land is six pages.
 
     The model cannot read a printing off a photo: on the owner's photos
     (2026-12-03) it named the right set and number for 0 of 295 cards, at
     full resolution 4 of 292, and made the rest up. So the person picks it.
     """
-    key = f"photos:prints:{card.pk}"
+    key = f"photos:prints:v2:{card.pk}"
     kept = cache.get(key)
     if kept is None:
         try:
@@ -532,7 +534,7 @@ def printings(card: OracleCard) -> tuple[list[Printing], int] | None:
             logger.warning("printings of a card not reachable: %s", exc)
             return None
         shown = [p for p in map(_printing, found) if p and p["oracle"] == str(card.pk)]
-        kept = ([{k: v for k, v in p.items() if k != "oracle"} for p in shown[:PRINTS_SHOWN]],
+        kept = ([{k: v for k, v in p.items() if k != "oracle"} for p in shown],
                 max(total, len(shown)))
         cache.set(key, kept, PRINTS_SECONDS)
     return [Printing(**p) for p in kept[0]], kept[1]
@@ -547,9 +549,14 @@ def _printing(card: dict) -> dict | None:
     if (not shape or shape[0] != "number" or not printing_art._UUID.fullmatch(printing_id)
             or not image.startswith(printing_art.ART_HOST)):
         return None
+    released = str(card.get("released_at") or "")
     return {"id": printing_id, "set": shape[1], "number": shape[2],
             "set_name": str(card.get("set_name") or "")[:NAME_MAX], "image": image,
+            "year": released[:4] if _RELEASED.fullmatch(released) else "",
             "oracle": printing_art._oracle_id(card)}
+
+
+_RELEASED = re.compile(r"\d{4}-\d{2}-\d{2}")
 
 
 #: How sure the reading of a row is (`Row.confidence`), surest first.
@@ -582,6 +589,8 @@ class Row:
     #: Scryfall cannot be reached.
     prints: list[Printing] | None = None
     prints_total: int = 0
+    #: The set whose printings are offered, one of `sets`; "" for the newest.
+    set_filter: str = ""
 
     @property
     def found(self) -> bool:
@@ -616,6 +625,25 @@ class Row:
         """The printing chosen, if it is one of the card's; anything else
         posted is not a printing."""
         return next((p for p in self.prints or [] if p.id == self.printing), None)
+
+    @property
+    def sets(self) -> list[Printing]:
+        """One printing per set the card came out in, newest set first: what
+        the set picker names (its name, year and code)."""
+        seen: dict[str, Printing] = {}
+        for printing in self.prints or []:
+            seen.setdefault(printing.set, printing)
+        return list(seen.values())
+
+    @property
+    def shown_prints(self) -> list[Printing]:
+        """The printings offered: those of `set_filter`, else the newest
+        `PRINTS_SHOWN`; the one chosen always among them, so it stays chosen."""
+        prints = self.prints or []
+        shown = ([p for p in prints if p.set == self.set_filter] if self.set_filter
+                 else prints)[:PRINTS_SHOWN]
+        chosen = self.chosen_printing
+        return [chosen, *shown] if chosen and chosen not in shown else shown
 
     @property
     def keeps_card(self) -> bool:

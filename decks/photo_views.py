@@ -213,6 +213,7 @@ class PhotoCheckView(LoginRequiredMixin, View):
         row.opened = str(row.index) in opened
         printing = data.get(f"print-{row.index}", "")
         row.printing = printing.lower() if _uuid(printing) else ""
+        row.set_filter = str(data.get(f"set-{row.index}", ""))[:16].lower()
         try:
             row.quantity = min(max(int(data.get(f"qty-{row.index}", row.quantity)), 1),
                                photos.COUNT_MAX)
@@ -269,14 +270,16 @@ class PhotoCheckView(LoginRequiredMixin, View):
 
 
 def _fetch_printings(held: photos.Held) -> None:
-    """The printings of the rows that offer or keep one; a printing posted
-    that is not one of the card's is dropped."""
+    """The printings of the rows that offer or keep one; a printing or set
+    posted that is not one of the card's is dropped."""
     for row in held.rows:
         if row.found and (row.choosing or row.printing):
             offered = photos.printings(row.card)
             row.prints, row.prints_total = offered if offered else (None, 0)
             if offered and not row.chosen_printing:
                 row.printing = ""
+        if not row.choosing or row.set_filter not in {p.set for p in row.sets}:
+            row.set_filter = ""
 
 
 def _uuid(value: str) -> bool:

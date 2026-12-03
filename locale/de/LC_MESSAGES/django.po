@@ -18494,3 +18494,20 @@ msgstr "Anderer Druck"
 #: templates/decks/_photo_printing.html
 msgid "Choose printing"
 msgstr "Druck wählen"
+
+#: templates/decks/_photo_printing.html
+msgid "Set"
+msgstr "Set"
+
+#: templates/decks/_photo_printing.html
+msgid "Newest printings"
+msgstr "Neueste Drucke"
+
+#: templates/decks/_photo_printing.html
+#, python-format
+msgid ""
+"The %(shown)s newest of %(total)s printings. An older one: pick its set "
+"above."
+msgstr ""
+"Die %(shown)s neuesten von %(total)s Drucken. Ein älterer: oben sein Set "
+"wählen."

@@ -16224,3 +16224,18 @@ msgstr "別の版"
 #: templates/decks/_photo_printing.html
 msgid "Choose printing"
 msgstr "版を選ぶ"
+
+#: templates/decks/_photo_printing.html
+msgid "Set"
+msgstr "セット"
+
+#: templates/decks/_photo_printing.html
+msgid "Newest printings"
+msgstr "最新の版"
+
+#: templates/decks/_photo_printing.html
+#, python-format
+msgid ""
+"The %(shown)s newest of %(total)s printings. An older one: pick its set "
+"above."
+msgstr "全%(total)s版のうち新しい%(shown)s版。古い版は上でセットを選んでください。"

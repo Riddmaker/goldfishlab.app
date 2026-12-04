@@ -44,6 +44,7 @@ EXPORTED = [
     ("shared_reports", "sharing.SharedReport", "run__owner"),
     ("playtest_sessions", "playtest.PlaytestSession", "owner"),
     ("playtest_actions", "playtest.PlaytestAction", "session__owner"),
+    ("looks", "looks.Look", "owner"),
     ("subscription", "billing.Subscription", "user"),
     ("usage", "billing.UsageRecord", "user"),
 ]
@@ -99,6 +100,7 @@ def export(user) -> dict:
             "changelog_mail_since": user.changelog_mail_since,
             "news_mail": user.news_mail,
             "news_mail_since": user.news_mail_since,
+            "photos_consent_since": user.photos_consent_since,
         },
         "exported_at": _now(),
         # Named in the file itself, because a person who opens an export and

@@ -25,7 +25,7 @@ from django.urls import reverse
 from django.utils import timezone
 from django.utils.decorators import method_decorator
 from django.utils.http import url_has_allowed_host_and_scheme
-from django.utils.translation import gettext, gettext_noop
+from django.utils.translation import get_language, gettext, gettext_noop
 from django.views.generic import DetailView, View
 from django_ratelimit.decorators import ratelimit
 
@@ -420,6 +420,7 @@ class CardAnnotateView(DeckScopedView):
             editing=request.GET.get("edit", ""),
             item=request.GET.get("item", ""),
             variant=request.GET.get("variant", ""),
+            insight=request.GET.get("insight") == "1",
         ))
 
     def post(self, request, pk, oracle_id):
@@ -537,7 +538,7 @@ class CardAnnotateView(DeckScopedView):
                 "primitive_more": more}
 
     def _context(self, deck, card, *, form, annotation, scope, editing="",
-                 primitive_form=None, item="", variant="") -> dict:
+                 primitive_form=None, item="", variant="", insight=False) -> dict:
         entries = provenance.for_deck(deck)
         entry = next(entry for entry in entries if entry.oracle_card.pk == card.pk)
         questions = review.queue(deck, [each.reading for each in entries])
@@ -560,6 +561,10 @@ class CardAnnotateView(DeckScopedView):
             "annotation": annotation,
             "scope": scope,
             "step": None,
+            "insight_button": wants_insight(card),
+            # Without JavaScript the button is a link back here (B-22).
+            "insight": insight_context(deck, card, self.request.user)
+            if insight and wants_insight(card) else None,
             **self._blocks(deck, card, entry, scope, editing, primitive_form, item, variant),
         }
         if card.pk in ids:
@@ -584,6 +589,119 @@ class CardAnnotateView(DeckScopedView):
         possible default, so an unrecognised value falls back to this deck.
         """
         return value if value in {DECK_SCOPE, USER_SCOPE} else DECK_SCOPE
+
+
+def insight_context(deck: Deck, card: OracleCard, user, *, fetch: bool = True) -> dict:
+    """More about this card (B-22): what it is strong with in this deck, its
+    combos, and what the AI wrote or may write. `fetch` asks Commander
+    Spellbook when the card's answer has gone stale - only on the button,
+    never while the card page renders."""
+    from combos import services as combo_services
+    from decks import insight
+    from decks.themes import deck_reading, theme_cards
+
+    cards = theme_cards(deck)
+    strong = insight.strong_with(deck_reading(deck, cards), card.name)
+    combos = combo_services.card_combos(card, [one.oracle_id for one in cards], fetch=fetch)
+    return {"deck": deck, "card": card, "strong": strong, "card_combos": combos,
+            **ai_context(user, card, strong)}
+
+
+def ai_context(user, card: OracleCard, strong) -> dict:
+    """The AI part of the insight: its answer when one is kept, else whether
+    this person may ask (`quotas.check` without raising only words the
+    button; the POST decides). Nothing at all without a Mistral key."""
+    from simulations import card_ai, mistral
+
+    if not mistral.is_configured():
+        return {"ai_on": False}
+    found = card_ai.cached(card, card_ai.candidates(strong), get_language())
+    metric = UsageRecord.Metric.CARD_INSIGHTS
+    decision = quotas.check(user, metric, raise_on_fail=False)
+    refusal = "" if found or decision.allowed else billing_views.refusal(QuotaExceeded(
+        "", metric=metric, limit=decision.limit, used=decision.used))
+    return {"ai_on": True, "ai": found, "ai_decision": decision, "ai_refusal": refusal,
+            "ai_guest": getattr(user, "is_guest", False)}
+
+
+def wants_insight(card: OracleCard) -> bool:
+    """A basic land is strong with nothing in particular: no button."""
+    return "Basic" not in card.type_line
+
+
+def insight_urls(deck: Deck) -> dict[str, str]:
+    """Card name -> its "More about this card" fragment, for the ⓘ on a card
+    shown big in a playtest or in "Deck in hand" (B-22, PR 3). Keyed by the
+    front name, the name both of them show; basic lands are left out.
+    """
+    cards = [entry.oracle_card for entry in deck.entries.select_related("oracle_card")]
+    return {card.front_name: reverse("simulations:insight", args=[deck.id, card.pk])
+            for card in [*cards, *deck.commanders] if wants_insight(card)}
+
+
+@method_decorator(ratelimit(key="user", rate="30/m", method="GET"), name="get")
+class CardInsightView(DeckScopedView):
+    """The "More about this card" fragment, loaded by its button (htmx).
+
+    A GET, because it changes nothing of the deck: it may fill the combo
+    cache from Commander Spellbook, rate-limited per person and per card
+    (`combos.services.COOLDOWN`). Without JavaScript the button is a link to
+    the card page with `?insight=1`, which shows the same fragment in place.
+    """
+
+    def get(self, request, pk, oracle_id):
+        deck = self.get_deck(request, pk)
+        card = self.get_card(deck, oracle_id)
+        if not wants_insight(card):
+            raise Http404
+        return render(request, "simulations/_insight.html",
+                      insight_context(deck, card, request.user))
+
+
+AI_FAILED = gettext_noop("The AI could not be reached. Nothing was counted; try again in a moment.")
+
+
+@method_decorator(ratelimit(key="user", rate="10/m", method="POST"), name="post")
+class CardAIView(DeckScopedView):
+    """Ask the AI what else a card is good for (B-22, PR 2).
+
+    Quota call site 6: checked and debited before the Mistral call and
+    refunded when it fails, as `billing.quotas` asks. A kept answer for the
+    same card, partners and language is served without either.
+    """
+
+    def post(self, request, pk, oracle_id):
+        from simulations import card_ai, mistral
+
+        deck = self.get_deck(request, pk)
+        card = self.get_card(deck, oracle_id)
+        if not wants_insight(card) or not mistral.is_configured():
+            raise Http404
+        context = insight_context(deck, card, request.user, fetch=False)
+        if context["ai"] is None:
+            metric = UsageRecord.Metric.CARD_INSIGHTS
+            try:
+                quotas.check(request.user, metric)
+            except QuotaExceeded as exc:
+                # 200, not 402: htmx swaps no 4xx answer, and this one is a
+                # sentence for the page, not an error.
+                context["ai_refusal"] = billing_views.refusal(exc)
+            else:
+                quotas.consume(request.user, metric)
+                try:
+                    context["ai"] = card_ai.write(card, card_ai.candidates(context["strong"]),
+                                                 get_language(), context["card_combos"].shown)
+                except mistral.MistralError:
+                    quotas.refund(request.user, metric)
+                    context["ai_failed"] = True
+        if not request.headers.get("HX-Request"):
+            # Without JavaScript: back to the card page, the answer in place,
+            # a failure said at the top (the refusal is read again there).
+            if context.get("ai_failed"):
+                messages.error(request, gettext(AI_FAILED))
+            url = reverse("simulations:annotate", args=[deck.id, card.pk])
+            return redirect(f"{url}?insight=1#card-ai")
+        return render(request, "simulations/_card_ai.html", context)
 
 
 def _item_index(item) -> int | None:

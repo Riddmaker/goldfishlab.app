@@ -34,6 +34,8 @@ from decks import analysis as deck_analysis
 from decks import (
     command_zone,
     engine_watch,
+    graph,
+    in_hand,
     mulligan,
     printing_art,
     services,
@@ -47,6 +49,7 @@ from decks.forms import (
     DeckNameForm,
     DeleteDeckForm,
     ImportForm,
+    InHandForm,
     MarkForm,
     MulliganDecisionForm,
     MulliganForm,
@@ -249,9 +252,12 @@ class DeckDetailView(OwnedDecksMixin, DetailView):
             context["written"] = summary.state(user, deck)
         written = context.get("written") or {}
         # Deck page v2, PR D: what could go, by the summary's own rule.
-        context["strategies"] = strategies.block(
-            readings, written.get("content"),
-            summary.cut_candidates(readings, reading, summary.combos_of(deck)))
+        # B-02: the combos once, for the cut rule and the picture alike.
+        combos = summary.every_combo(readings, summary.combos_of(deck))
+        cuts = summary.cut_candidates(readings, reading, combos, complete=True)
+        context["strategies"] = strategies.block(readings, written.get("content"), cuts)
+        # B-02: what holds the deck together, as one picture.
+        context["graph"] = graph.from_page(readings, reading, combos, cuts)
         # B-01, PR 3: the versions, newest first, each with its runs.
         context["versions"], context["old_runs"] = versions.timeline(deck)
         context["runs"] = runs = list(deck.runs.all()[:5])
@@ -524,6 +530,15 @@ class DeckImportView(LoginRequiredMixin, ImportFlowMixin, FormView):
     it runs into allauth's own signup limit, which is keyed on the address.
     """
 
+    def get_context_data(self, **kwargs):
+        from simulations import mistral
+
+        context = super().get_context_data(**kwargs)
+        # B-14: the way to a deck from photos, where it can be read at all.
+        context["photos_on"] = (mistral.is_configured()
+                                and not getattr(self.request.user, "is_guest", False))
+        return context
+
 
 class ImportMappingView(LoginRequiredMixin, View):
     """Confirm which column of an upload means which thing, then import it.
@@ -543,7 +558,8 @@ class ImportMappingView(LoginRequiredMixin, View):
 
     def get_pending(self) -> PendingImport:
         return get_object_or_404(
-            PendingImport, pk=self.kwargs["pk"], owner=self.request.user
+            PendingImport, pk=self.kwargs["pk"], owner=self.request.user,
+            kind=PendingImport.Kind.DECK,
         )
 
     def get(self, request, pk):
@@ -916,6 +932,35 @@ class HandTutorView(OwnedDecksMixin, View):
         template = ("decks/_tutor_result.html" if request.headers.get("HX-Request")
                     else "decks/tutor.html")
         return render(request, template, context)
+
+
+class DeckInHandView(OwnedDecksMixin, View):
+    """The deck in your hand (B-11, `decks.in_hand`).
+
+    One address per order: `?seed=<n>&cut=<0..15>`; without a seed the deck
+    is shuffled anew. `cut` turns the top cards face up. Nothing is stored:
+    with JavaScript the browser takes over the cards (static/js/deck-hand.js).
+    """
+
+    def get(self, request, pk):
+        deck = get_object_or_404(self.get_queryset().select_related("commander", "partner"),
+                                 pk=pk)
+        form = InHandForm(request.GET)
+        if not form.is_valid():
+            return HttpResponseBadRequest()
+        seed, cut = form.cleaned_data["seed"], form.cleaned_data["cut"]
+        if seed is None:
+            query = urlencode({"seed": secrets.randbelow(2**62), "cut": cut})
+            return redirect(f"{reverse('decks:hand', args=[deck.pk])}?{query}")
+        from simulations.views import insight_urls
+
+        order = in_hand.shuffled(in_hand.library(deck), seed)
+        return render(request, "decks/in_hand.html", {
+            "deck": deck, "seed": seed, "cut": cut, "cut_max": in_hand.CUT_MAX,
+            "revealed": order[:cut], "left": len(order) - min(cut, len(order)),
+            "total": len(order), "cards": in_hand.shown(deck, order),
+            "insight_urls": insight_urls(deck),
+        })
 
 
 #: The tutor's steps: the plan shown, guessed with help, guessed alone.

@@ -78,6 +78,11 @@ def scryfall_answer(monkeypatch, *, oracle_of=None, host=ART, fail=False):
     ({"set": "", "number": "", "finish": "foil"}, "Sol Ring", None),
     ({"set": "../etc", "number": "1"}, "Sol Ring", None),
     ({"set": "cmr", "number": "1 OR 1=1"}, "", None),
+    # Scryfall refuses the whole batch for a set code outside 3-6 characters
+    # (found 2026-12-03 with "od"): such a printing is not asked for at all.
+    ({"set": "od", "number": "236"}, "Night's Whisper", None),
+    ({"set": "abcdefg", "number": "1"}, "", None),
+    ({"set": "pmh2", "number": "1"}, "", {"set": "pmh2", "collector_number": "1"}),
 ])
 def test_only_well_formed_printings_are_asked_for(printing, name, expected):
     assert printing_art._identifier(printing, name) == expected

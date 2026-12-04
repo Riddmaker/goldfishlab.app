@@ -1819,6 +1819,100 @@ body {
   border-left: 2px solid var(--color-parchment-600);
 }
 
+/* --- what holds the deck together (B-02) ------------------------------------
+ * decks/_graph.html, laid out by decks.graph. A line's kind is its dash and
+ * weight, never its colour alone; a loner is a hollow, dotted dot, a cut
+ * candidate a red ring. Only the commander and the biggest hubs are named;
+ * the other names show while a card is lit (static/js/deck-graph.js). */
+.deck-graph-svg {
+  display: block;
+  width: 100%;
+  max-width: 44rem;
+  height: auto;
+  margin-inline: auto;
+  overflow: visible;
+}
+.graph-edge {
+  fill: none;
+  stroke: var(--color-ink-500);
+  stroke-width: 1.2;
+  stroke-linecap: round;
+  opacity: 0.6;
+}
+.graph-edge-pair { stroke: var(--color-ink-500); }
+.graph-edge-engine {
+  stroke: var(--color-parchment-800);
+  stroke-dasharray: 6 4;
+  stroke-width: 1.6;
+}
+.graph-edge-combo {
+  stroke: var(--color-blood-600);
+  stroke-width: 3;
+  opacity: 0.8;
+}
+.graph-node circle,
+.graph-legend circle {
+  fill: var(--color-ink-800);
+  stroke: var(--color-parchment-100);
+  stroke-width: 1.5;
+}
+.graph-node-commander circle { fill: var(--color-blood-700); }
+.graph-node-land circle { fill: var(--color-parchment-500); }
+.graph-node-loner circle {
+  fill: var(--color-parchment-100);
+  stroke: var(--color-ink-600);
+  stroke-dasharray: 2 2;
+}
+.graph-node-cut circle {
+  stroke: var(--color-blood-600);
+  stroke-width: 2.5;
+  stroke-dasharray: none;
+}
+.graph-node { cursor: pointer; outline: none; }
+.graph-node:focus-visible circle {
+  stroke: var(--color-ink-950);
+  stroke-width: 3;
+}
+.graph-label,
+.graph-group {
+  font-size: 15px;
+  fill: var(--color-ink-900);
+  paint-order: stroke;
+  stroke: var(--color-parchment-100);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+.graph-group {
+  font-family: var(--font-display);
+  fill: var(--color-ink-700);
+}
+.graph-label-quiet { display: none; }
+/* On a phone the picture is drawn at under half its size: bigger letters
+ * keep the names readable (about 9px). */
+@media (max-width: 40rem) {
+  .graph-label,
+  .graph-group { font-size: 20px; }
+}
+.graph-legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+}
+.graph-legend svg { height: 0.75rem; width: auto; }
+/* A lit card: it, its lines and its neighbours stay; the rest fades. */
+.deck-graph-svg.is-lit .graph-edge,
+.deck-graph-svg.is-lit .graph-node,
+.deck-graph-svg.is-lit .graph-group { opacity: 0.15; }
+.deck-graph-svg.is-lit .graph-edge.is-near { opacity: 1; }
+.deck-graph-svg.is-lit .graph-node.is-near { opacity: 1; }
+.deck-graph-svg.is-lit .graph-node.is-near .graph-label-quiet { display: inline; }
+@media (prefers-reduced-motion: no-preference) {
+  .graph-edge,
+  .graph-node,
+  .graph-group { transition: opacity 0.15s ease-out; }
+}
+
 /* --- the playtest board (Phase 9 F) ------------------------------------------ */
 
 /* The phase stepper, on the dark page above the table (PR 19): the phase the
@@ -1949,8 +2043,10 @@ body {
   padding: 1rem 1.125rem 0;
   border: 1px solid var(--color-parchment-800);
   border-radius: 4px;
-  background-color: var(--color-ink-900);
-  background-image: radial-gradient(ellipse at 50% 40%, var(--color-ink-800) 0%, var(--color-ink-900) 70%);
+  /* A look (B-10) sets --mat and --mat-seam on this element. */
+  background: var(--mat, radial-gradient(ellipse at 50% 40%, var(--color-ink-800) 0%, var(--color-ink-900) 70%)), var(--color-ink-900);
+  outline: 2px dashed var(--mat-seam, transparent);
+  outline-offset: -0.5rem;
   box-shadow: inset 0 0 60px rgb(0 0 0 / 60%);
   color: var(--color-parchment-100);
 }
@@ -2166,10 +2262,260 @@ body {
   aspect-ratio: 488 / 680;
   border: 2px solid var(--color-parchment-600);
   border-radius: 0.25rem;
-  background: repeating-linear-gradient(45deg, var(--color-parchment-800) 0 6px, var(--color-parchment-900) 6px 12px);
-  box-shadow: 2px 2px 0 var(--color-parchment-900), 4px 4px 0 var(--color-ink-950);
+  background: var(--sleeve, repeating-linear-gradient(45deg, var(--color-parchment-800) 0 6px, var(--color-parchment-900) 6px 12px));
+  box-shadow: inset 0 0 0 0.2rem var(--sleeve-inner, transparent), 2px 2px 0 var(--color-parchment-900), 4px 4px 0 var(--color-ink-950);
   color: var(--color-parchment-100);
   font-size: 1.25rem;
+  text-shadow: 0 0 0.25rem var(--color-ink-950);
+}
+
+/* The deck in your hand (B-11). The table is a mat and the library a stack
+ * of sleeves, seen from above at an angle: 2.5D, CSS only. Both looks are
+ * variables, so a custom mat or sleeve (B-10) sets one and changes nothing
+ * else. The stack is as thick as the cards left in it. */
+.in-hand-table {
+  --mat: radial-gradient(ellipse at 50% 40%, var(--color-ink-800), var(--color-ink-950) 75%);
+  --sleeve: repeating-linear-gradient(45deg, var(--color-parchment-800) 0 6px, var(--color-parchment-900) 6px 12px);
+  --sleeve-edge: var(--color-parchment-300);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 2rem 3rem;
+  padding: 1.5rem;
+  border: 1px solid var(--color-parchment-800);
+  border-radius: 0.75rem;
+  background: var(--mat), var(--color-ink-950);
+  outline: 2px dashed var(--mat-seam, transparent);
+  outline-offset: -0.6rem;
+}
+
+.in-hand-zone { min-width: 0; }
+.in-hand-wide { flex-basis: 100%; }
+
+.in-hand-label {
+  margin-bottom: 0.75rem;
+  font-size: 0.875rem;
+  color: var(--color-parchment-200);
+}
+
+.in-hand-library {
+  --thick: calc(min(var(--left), 99) * 0.045rem);
+  padding: 0.5rem 1.5rem calc(var(--thick) + 1rem) 0.5rem;
+  perspective: 50rem;
+}
+
+.in-hand-stack {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 8rem;
+  aspect-ratio: 488 / 680;
+  border: 2px solid var(--sleeve-edge);
+  border-radius: 0.4rem;
+  background: var(--sleeve);
+  transform: translateY(var(--lift, 0)) rotateX(var(--tilt, 28deg)) rotateZ(-6deg) rotateY(var(--turn, 0deg));
+  /* The edges of the cards under it, five steps down to the table. */
+  box-shadow:
+    inset 0 0 0 0.3rem var(--sleeve-inner, transparent),
+    0 calc(var(--thick) * 0.2) 0 var(--color-parchment-200),
+    0 calc(var(--thick) * 0.4) 0 var(--color-parchment-400),
+    0 calc(var(--thick) * 0.6) 0 var(--color-parchment-200),
+    0 calc(var(--thick) * 0.8) 0 var(--color-parchment-400),
+    0 var(--thick) 0 var(--color-parchment-300),
+    0 calc(var(--thick) + 0.5rem) 0.75rem var(--color-ink-950);
+}
+
+.in-hand-count {
+  padding: 0.125rem 0.5rem;
+  border-radius: 0.25rem;
+  background: var(--color-ink-950);
+  color: var(--color-parchment-100);
+  font-size: 1.25rem;
+}
+
+.in-hand-revealed { list-style: none; }
+
+/* With deck-hand.js: the deck turns (a drag, the arrow keys), and lifted it
+ * leaves the table. Turned past the side it shows its bottom card, mirrored
+ * back so it reads. The motion is only there for those who want it. */
+.in-hand-live .in-hand-stack {
+  cursor: grab;
+  touch-action: pan-y;
+}
+.in-hand-lifted {
+  --lift: -1.25rem;
+  --tilt: 10deg;
+}
+.in-hand-bottom {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 0.3rem;
+  transform: scaleX(-1);
+}
+.in-hand-turned .in-hand-count:empty { display: none; }
+.in-hand-turned .in-hand-count {
+  position: relative;
+  transform: scaleX(-1);
+  font-size: 0.75rem;
+}
+.in-hand-piles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  list-style: none;
+}
+.in-hand-pile {
+  --thick: calc(min(var(--left), 30) * 0.06rem);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 3rem;
+  aspect-ratio: 488 / 680;
+  margin-bottom: var(--thick);
+  border: 1px solid var(--sleeve-edge);
+  border-radius: 0.25rem;
+  background: var(--sleeve);
+  color: var(--color-parchment-100);
+  font-size: 0.875rem;
+  text-shadow: 0 0 0.25rem var(--color-ink-950);
+  box-shadow: inset 0 0 0 0.15rem var(--sleeve-inner, transparent), 0 var(--thick) 0 var(--color-parchment-300);
+}
+.in-hand-picked {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+.in-hand-picked[hidden] { display: none; }
+.in-hand-is-picked .card-tile-img {
+  outline: 3px solid var(--color-water-300);
+  outline-offset: 2px;
+  transform: translateY(-0.5rem);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .in-hand-stack,
+  .in-hand-is-picked .card-tile-img {
+    transition: transform 250ms ease;
+  }
+  .in-hand-dragging { transition: none; }
+}
+
+/* Customisation (B-10): your mat and sleeves. A look is four variables
+ * (looks.css.style): --mat and --sleeve are backgrounds, --sleeve-inner the
+ * rim an inner sleeve shows, --mat-seam the stitched edge of the mat. The
+ * preview: the mat tilted behind, a sleeve standing in front of it. */
+.look-layout {
+  display: grid;
+  gap: 2rem;
+}
+@media (min-width: 48rem) {
+  .look-layout { grid-template-columns: 18rem 1fr; align-items: start; }
+  .look-preview { position: sticky; top: 1rem; }
+}
+.look-preview {
+  --mat: radial-gradient(ellipse at 50% 40%, var(--color-ink-800), var(--color-ink-950) 75%);
+  --sleeve: repeating-linear-gradient(45deg, var(--color-parchment-800) 0 6px, var(--color-parchment-900) 6px 12px);
+  --sleeve-inner: transparent;
+  --mat-seam: transparent;
+  position: relative;
+  height: 18rem;
+  perspective: 40rem;
+}
+.look-preview-mat {
+  position: absolute;
+  inset: 1rem 1.5rem 3rem;
+  border-radius: 0.75rem;
+  background: var(--mat);
+  outline: 2px dashed var(--mat-seam);
+  outline-offset: -0.6rem;
+  transform: rotateX(48deg) translateY(-1.5rem);
+  box-shadow: 0 1.5rem 2rem var(--color-ink-950);
+}
+.look-preview-sleeve {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 8.5rem;
+  aspect-ratio: 63 / 88;
+  translate: -50% 0;
+  border: 2px solid var(--color-parchment-300);
+  border-radius: 0.45rem;
+  background: var(--sleeve);
+  box-shadow: inset 0 0 0 0.3rem var(--sleeve-inner), 0 0.75rem 1.5rem var(--color-ink-950);
+  rotate: -4deg;
+}
+.look-set {
+  margin-top: 1.5rem;
+  padding: 1rem;
+  border: 1px solid var(--color-ink-700);
+}
+.look-scope { display: flex; flex-wrap: wrap; gap: 0 1.5rem; }
+.look-scope .look-option { margin-top: 0; }
+.look-swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 0.5rem;
+}
+.look-swatch {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.875rem;
+  color: var(--color-parchment-200);
+  cursor: pointer;
+}
+.look-swatch input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.look-swatch-mat,
+.look-swatch-sleeve {
+  display: block;
+  border: 2px solid var(--color-ink-600);
+  background: var(--swatch);
+}
+.look-swatch-mat { width: 4.5rem; height: 3rem; border-radius: 0.4rem; }
+.look-swatch-sleeve { width: 2.5rem; aspect-ratio: 63 / 88; border-radius: 0.25rem; }
+.look-swatch-own { background-color: var(--color-ink-900); }
+.look-swatch input:checked + span {
+  border-color: var(--color-water-300);
+  outline: 2px solid var(--color-water-300);
+  outline-offset: 2px;
+}
+.look-swatch input:focus-visible + span { outline: 3px solid var(--color-parchment-50); outline-offset: 2px; }
+.look-file {
+  display: block;
+  margin-top: 0.25rem;
+  max-width: 100%;
+  color: var(--color-parchment-200);
+}
+.look-option {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 1rem;
+  color: var(--color-parchment-100);
+}
+.look-option input { width: 1.25rem; height: 1.25rem; accent-color: var(--color-water-300); }
+.look-colour {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.5rem 0.75rem;
+  margin-top: 0.5rem;
+}
+.look-colour .errorlist { flex-basis: 100%; }
+.look-picker { width: 3rem; height: 2.5rem; padding: 0; border: 1px solid var(--color-parchment-600); background: none; }
+.look-picker[hidden], .look-suggestions[hidden] { display: none; }
+.look-suggestions { display: flex; flex-wrap: wrap; gap: 0.375rem; }
+.look-suggestion {
+  width: 1.75rem;
+  height: 1.75rem;
+  border: 1px solid var(--color-ink-500);
+  border-radius: 50%;
+  background: var(--swatch);
 }
 
 /* The hand: a fan. Each card turns by how far it sits from the middle, about
@@ -2422,6 +2768,75 @@ span.hand-card {
 .hand-slot:hover .hand-card-action,
 .hand-slot:focus-within .hand-card-action {
   opacity: 1;
+}
+
+/* More about this card (B-22, PR 3): a small ⓘ in the bottom-left corner of
+ * a card in hand, beside the card's button and never in it, so a click on
+ * the card still plays it. It sits on the strip the pointer raises the card
+ * with, so reaching for it keeps the card raised; raised, the card lifts
+ * clear of it. Only with JavaScript (static/js/card-insight.js) and, with a
+ * pointer, only on the raised card; on touch it is always there. */
+.hand-info {
+  display: none;
+  position: absolute;
+  left: 0.375rem;
+  bottom: 0.5rem;
+  z-index: 1;
+  width: 1.75rem;
+  height: 1.75rem;
+  place-items: center;
+  border: 1px solid var(--color-parchment-300);
+  border-radius: 999px;
+  background-color: var(--color-ink-900);
+  color: var(--color-parchment-100);
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-style: italic;
+  line-height: 1;
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.hand-info:focus-visible {
+  outline: 2px solid var(--color-verdigris-300);
+  outline-offset: 2px;
+}
+
+:root[data-insight-ready] .hand-info {
+  display: grid;
+}
+
+@media (hover: hover) {
+  :root[data-insight-ready] .hand-info {
+    opacity: 0;
+  }
+
+  :root[data-insight-ready] .hand-slot:hover .hand-info,
+  :root[data-insight-ready] .hand-slot:focus-within .hand-info {
+    opacity: 1;
+  }
+}
+
+@media (hover: none) {
+  .hand-info {
+    width: 2.25rem;
+    height: 2.25rem;
+  }
+}
+
+/* margin: auto puts it in the middle, as browsers do; Tailwind's reset
+ * takes that away. */
+.insight-dialog {
+  margin: auto;
+  width: min(42rem, calc(100vw - 2rem));
+  max-height: calc(100dvh - 2rem);
+  overflow-y: auto;
+  padding: 1.5rem;
+  border: 1px solid var(--color-parchment-600);
+}
+
+.insight-dialog::backdrop {
+  background-color: rgb(0 0 0 / 0.6);
 }
 
 /* The hint sits under the hand (B-09). */
@@ -2846,6 +3261,68 @@ span.hand-card {
 
 button.home-flask {
   cursor: pointer;
+}
+
+/* The door to the card shop (B-16), shown by fish.js after the third triple
+ * poke: a line, not a banner; the find is the point. */
+.home-shop-door {
+  margin-top: -0.75rem;
+  font-size: 0.9375rem;
+  color: var(--color-parchment-200);
+}
+
+/* The card shop (B-16, static/js/shop.js). The picture is 320 x 180 pixel
+ * art, scaled without smoothing; spots and props are placed in percent of it,
+ * so they stay on their things at every width. */
+.shop-stage {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  border: 1px solid var(--color-ink-700);
+  background: var(--color-ink-900);
+}
+
+.shop-picture {
+  display: block;
+  width: 100%;
+  height: auto;
+  image-rendering: pixelated;
+}
+
+.shop-stage .shop-picture {
+  height: 100%;
+}
+
+.shop-prop {
+  position: absolute;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+
+.shop-hotspot {
+  position: absolute;
+  border: 1px dashed transparent;
+  background: none;
+  cursor: pointer;
+}
+
+.shop-hotspot:hover {
+  border-color: var(--color-parchment-100);
+}
+
+.shop-spot {
+  border: 1px solid var(--color-ink-800);
+  padding: 0.25rem 0.625rem;
+  color: var(--color-ink-900);
+  background: var(--color-parchment-50);
+}
+
+.shop-spot:hover {
+  background: var(--color-parchment-200);
+}
+
+.shop-spot:focus-visible {
+  outline: 2px solid var(--color-blood-700);
+  outline-offset: 1px;
 }
 
 .home-tile {

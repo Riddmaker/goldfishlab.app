@@ -9,15 +9,19 @@ services:
     build: .
     command: >
       sh -c "python manage.py migrate --noinput &&
-             gunicorn goldfishlab.wsgi:application --bind 0.0.0.0:8080 --reload"
+             gunicorn goldfishlab.wsgi:application --bind 0.0.0.0:8080
+             --worker-class gthread --threads 4 --reload"
     environment:
       DJANGO_SETTINGS_MODULE: goldfishlab.settings.dev
       DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY}
       DJANGO_DEBUG: "True"
       DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
       REDIS_URL: redis://redis:6379/0
+      CUSTOM_IMAGES_DIR: /data/custom-images
     volumes:
       - .:/app
+      # B-10: as the Shared Storage mount in production, outside the source tree.
+      - custom-images:/data/custom-images
     ports:
       # Host 8000 -> container 8080. The container port matches production so
       # the Jelastic routing rule is never accidentally "fixed" away locally.
@@ -157,3 +161,4 @@ services:
 
 volumes:
   pgdata:
+  custom-images:

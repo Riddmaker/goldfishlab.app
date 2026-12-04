@@ -20,10 +20,14 @@
     <span class="home-flask" data-fish data-label="{% translate "Poke the goldfish" %}">
       {% include "core/_logo.html" with id="home-logo" class="logo-home" %}
     </span>
-    <h1 class="font-display text-4xl leading-tight text-parchment-100 sm:text-5xl">{% translate "Know your deck before game night." %}</h1>
-    <p class="text-lg leading-relaxed text-parchment-200 sm:text-xl">
-      {% translate "Drop your Commander list in the tank. It plays thousands of games while you watch." %}
-    </p>
+    {# B-16: the third triple poke opens it (static/js/fish.js); the shop is an Easter egg, not a menu item. #}
+    {% if shop_open %}
+      <p class="home-shop-door" data-shop-door role="status" hidden>
+        <a href="{% url 'shop' %}" class="underline">{% translate "A door has opened behind the flask. Go in?" %}</a>
+      </p>
+    {% endif %}
+    <h1 class="font-display text-4xl leading-tight text-parchment-100 sm:text-5xl">{% translate "Know your deck like you played it since childhood." %}</h1>
+    <p class="text-lg leading-relaxed text-parchment-200 sm:text-xl">{% translate "A childhood of games, in one evening." %}</p>
     {% if user.is_guest %}
       {% comment %}A guest (phase 9 G): back to what it was trying, or keep it. A form here would replace its deck unasked.{% endcomment %}
       <p class="mt-2 flex flex-wrap items-center justify-center gap-x-6 gap-y-3">

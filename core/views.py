@@ -11,7 +11,7 @@ from django.urls import reverse
 from django.utils.translation import gettext_lazy as _
 from django.views.generic import TemplateView
 
-from core import seo, ticker
+from core import seo, shop, ticker
 from core.tokens import color_families
 from decks.analysis import KARSTEN_MAX, KARSTEN_MIN
 from decks.forms import ImportForm
@@ -39,6 +39,8 @@ FEATURES = (
     Feature("new-hand", _("Keep or mulligan?"),
             _("Ten hands from your deck: keep or send back, then see the odds."), "mulligan"),
     Feature("tutor", _("Hand tutor"), _("Which plan does this hand have?"), "tutor"),
+    Feature("deck", _("Deck in hand"),
+            _("Shuffle, cut, deal piles and draw: your deck as on a table."), "in-hand"),
     Feature("combo", _("Combos"),
             _("The combos in your deck, and how often they come together."), "combos"),
     Feature("engine", _("Strategies"),
@@ -61,7 +63,8 @@ class HomeView(TemplateView):
         return {**super().get_context_data(**kwargs),
                 "ticker": ticker.lines_for(self.request.user),
                 "form": ImportForm(),
-                "features": FEATURES}
+                "features": FEATURES,
+                "shop_open": shop.is_open(self.request.user)}
 
 
 class TickerView(HomeView):
@@ -165,7 +168,28 @@ class PrivacyView(TemplateView):
     # only for whoever plays it, so no new consent either (owner, E4).
     # Also 2026-11-08: the weekly news mail (PR 22), opt-in like the
     # changelog's - no new consent.
-    extra_context = {"updated": date(2026, 11, 8)}
+    # 2026-11-25: "Ask the AI" about a card (B-22) and a deck from photos
+    # (B-14) - the photos only with their own consent, asked on the upload,
+    # so no new consent for the policy either.
+    # 2026-12-03: Mistral keeps nothing after the answer (zero data retention,
+    # approved for our API organisation) - stricter than before, no new consent.
+    extra_context = {"updated": date(2026, 12, 3)}
+
+
+class ShopView(TemplateView):
+    """The card shop (B-16): a small point-and-click game, played in the
+    browser (static/js/shop.js) from the rooms in `core.shop`. Nothing is
+    sent back; what is carried lives in the tab's sessionStorage."""
+
+    template_name = "core/shop.html"
+
+    def dispatch(self, request, *args, **kwargs):
+        if not shop.is_open(request.user):
+            raise Http404
+        return super().dispatch(request, *args, **kwargs)
+
+    def get_context_data(self, **kwargs):
+        return super().get_context_data(**kwargs, game=shop.game(), shop_name=shop.SHOP_NAME)
 
 
 class ResourcesView(TemplateView):

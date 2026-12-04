@@ -21,6 +21,13 @@ parse; what it says is checked by `simulations.summary.parse`, never trusted.
 **The key is never logged, printed or put in an exception.** An error says what
 went wrong with the request, not what was in its headers.
 
+Every call goes to `settings.MISTRAL_BASE_URL`, the EU endpoint
+(`api.eu.mistral.ai`, B-14): there the requests are processed in EU/EFTA data
+centres, which the privacy notice can then say for photos and deck texts
+alike. It costs 10 % more on amounts of cents. A message's `content` may also
+be a list of parts, text and `image_url` with a `data:` URL (Mistral's vision
+guide, checked 2026-11-25); `decks.photos` sends photos that way.
+
 Why `urllib` and not Mistral's SDK: one verb, no new dependency in a 128 MiB
 container, and the same shape as the Spellbook client beside it.
 """
@@ -33,7 +40,10 @@ from dataclasses import dataclass
 
 from django.conf import settings
 
-ENDPOINT = "https://api.mistral.ai/v1/chat/completions"
+
+def _url(path: str) -> str:
+    return settings.MISTRAL_BASE_URL.rstrip("/") + path
+
 
 #: One attempt's socket timeout. The call runs in a Celery task, not a web
 #: request, so it may take longer than Spellbook's. Two attempts and the
@@ -42,6 +52,11 @@ ENDPOINT = "https://api.mistral.ai/v1/chat/completions"
 #: summary "being written" for good (P1). Large 4 without reasoning took 39 s
 #: at its slowest on 21 decks (2026-10-21), hence twice that.
 TIMEOUT_SECONDS = 75
+
+#: The same for a call a person waits for in a web request (B-22, a card's
+#: insight on Mistral Small, about a second when measured 2026-11-25): it must
+#: end well inside gunicorn's 30 seconds, so it is also never retried.
+QUICK_TIMEOUT_SECONDS = 20
 
 #: One retry, on the statuses that mean "try again later", after this pause.
 RETRY_STATUSES = frozenset({429, 500, 502, 503, 504})
@@ -79,7 +94,8 @@ def reasoning_effort() -> str:
 
 
 def complete(messages: list[dict], *, max_tokens: int, temperature: float = 0.3,
-             model_name: str | None = None, effort: str | None = None) -> Completion:
+             model_name: str | None = None, effort: str | None = None,
+             timeout: float = TIMEOUT_SECONDS, retry: bool = True) -> Completion:
     """One chat completion in JSON mode.
 
     Raises:
@@ -100,8 +116,8 @@ def complete(messages: list[dict], *, max_tokens: int, temperature: float = 0.3,
     }).encode("utf-8")
 
     for attempt in (1, 2):
-        request = urllib.request.Request(  # noqa: S310 - a fixed https URL
-            ENDPOINT,
+        request = urllib.request.Request(  # noqa: S310 - https from settings
+            _url("/v1/chat/completions"),
             data=body,
             method="POST",
             headers={
@@ -111,16 +127,16 @@ def complete(messages: list[dict], *, max_tokens: int, temperature: float = 0.3,
             },
         )
         try:
-            with urllib.request.urlopen(request, timeout=TIMEOUT_SECONDS) as response:  # noqa: S310
+            with urllib.request.urlopen(request, timeout=timeout) as response:  # noqa: S310
                 raw = response.read(MAX_RESPONSE_BYTES + 1)
             break
         except urllib.error.HTTPError as exc:
-            if exc.code in RETRY_STATUSES and attempt == 1:
+            if exc.code in RETRY_STATUSES and attempt == 1 and retry:
                 time.sleep(RETRY_WAIT)
                 continue
             raise MistralError(f"Mistral answered HTTP {exc.code}") from None
         except (urllib.error.URLError, TimeoutError, OSError) as exc:
-            if attempt == 1:
+            if attempt == 1 and retry:
                 time.sleep(RETRY_WAIT)
                 continue
             raise MistralError(f"Mistral could not be reached ({type(exc).__name__})") from None
@@ -152,9 +168,6 @@ def _text(content) -> str:
     return ""
 
 
-MODELS_ENDPOINT = "https://api.mistral.ai/v1/models"
-
-
 def available_models() -> set[str]:
     """Every model id and alias the key may use (`GET /v1/models`: a list
     object whose ``data`` entries carry ``id`` and ``aliases``), so a
@@ -165,8 +178,8 @@ def available_models() -> set[str]:
     """
     if not is_configured():
         raise MistralError("Mistral is not configured")
-    request = urllib.request.Request(  # noqa: S310 - a fixed https URL
-        MODELS_ENDPOINT, method="GET",
+    request = urllib.request.Request(  # noqa: S310 - https from settings
+        _url("/v1/models"), method="GET",
         headers={"Accept": "application/json",
                  "Authorization": f"Bearer {settings.MISTRAL_API_KEY}"})
     try:

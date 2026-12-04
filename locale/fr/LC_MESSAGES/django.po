@@ -17377,3 +17377,1300 @@ msgstr "La vitesse du deck, au regard des Commander Brackets."
 #: templates/decks/_card_tile.html
 msgid "Not in your deck"
 msgstr "Pas dans votre deck"
+
+#: templates/decks/in_hand.html
+#, python-format
+msgid "Deck in hand: %(name)s"
+msgstr "Deck en main : %(name)s"
+
+#: templates/decks/in_hand.html templates/decks/detail.html
+msgid "Deck in hand"
+msgstr "Deck en main"
+
+#: templates/decks/in_hand.html
+msgid "Your deck on the table: shuffle it, cut it, look at the top cards."
+msgstr ""
+"Votre deck sur la table : mélangez-le, coupez-le, regardez les cartes du "
+"dessus."
+
+#: templates/decks/detail.html
+msgid "shuffle it, cut it, look at the top cards."
+msgstr "mélangez-le, coupez-le, regardez les cartes du dessus."
+
+#: templates/decks/in_hand.html
+msgid "Shuffle"
+msgstr "Mélanger"
+
+#: templates/decks/in_hand.html
+msgid "Cut"
+msgstr "Couper"
+
+#: templates/decks/in_hand.html
+msgid "Cards from the top"
+msgstr "Cartes du dessus"
+
+#: templates/decks/in_hand.html
+msgid "Put them back"
+msgstr "Les remettre"
+
+#: templates/decks/in_hand.html
+msgid "The table"
+msgstr "La table"
+
+#: templates/decks/in_hand.html
+#, python-format
+msgid "The top card"
+msgid_plural "The top %(count)s cards"
+msgstr[0] "La carte du dessus"
+msgstr[1] "Les %(count)s cartes du dessus"
+
+#: templates/decks/in_hand.html
+#, python-format
+msgid "Cards in the library: %s"
+msgstr "Cartes dans la bibliothèque : %s"
+
+#: templates/decks/in_hand.html
+msgid "The deck: arrow keys or a drag turn it, a tap picks it up"
+msgstr ""
+"Le deck : les flèches ou un glissement le tournent, un toucher le soulève"
+
+#: templates/decks/in_hand.html
+msgid "Shuffle them in"
+msgstr "Les remélanger"
+
+#: templates/decks/in_hand.html
+msgid "Piles"
+msgstr "Piles"
+
+#: templates/decks/in_hand.html
+msgid "Deal piles"
+msgstr "Distribuer en piles"
+
+#: templates/decks/in_hand.html
+msgid "Stack the piles"
+msgstr "Empiler les piles"
+
+#: templates/decks/in_hand.html
+msgid "Pick up"
+msgstr "Prendre en main"
+
+#: templates/decks/in_hand.html
+msgid "Turn over"
+msgstr "Retourner"
+
+#: templates/decks/in_hand.html
+msgid "Rebuild"
+msgstr "Remettre en ordre"
+
+#: templates/decks/in_hand.html
+msgid "Face up"
+msgstr "Face visible"
+
+#: templates/decks/in_hand.html
+msgid "Your hand"
+msgstr "Votre main"
+
+#: templates/decks/in_hand.html
+msgid "Put back on top"
+msgstr "Remettre au-dessus"
+
+#: templates/decks/in_hand.html
+msgid "Put back at the bottom"
+msgstr "Remettre en dessous"
+
+#: templates/decks/in_hand.html
+msgid ""
+"Tap a card to draw it or put it back. Turn the deck to see the bottom card."
+msgstr ""
+"Touchez une carte pour la piocher ou la remettre. Tournez le deck pour voir "
+"la carte du dessous."
+
+#: core/views.py
+msgid "Shuffle, cut, deal piles and draw: your deck as on a table."
+msgstr ""
+"Mélanger, couper, distribuer en piles, piocher : votre deck comme sur une "
+"table."
+
+#: templates/core/methodology.html
+msgid ""
+"Your library on a table, without rules. Shuffle it, cut it and look at the "
+"top cards, deal it into piles and stack them again, draw, and put a card "
+"back on top or at the bottom. Turn the deck over to see its bottom card. "
+"Rebuild puts every card back in the order of your list."
+msgstr ""
+"Votre bibliothèque sur une table, sans règles. Mélangez-la, coupez-la et "
+"regardez les cartes du dessus, distribuez-la en piles puis empilez-les, "
+"piochez, et remettez une carte au-dessus ou en dessous. Retournez le deck "
+"pour voir sa carte du dessous. « Remettre en ordre » range toutes les cartes"
+" dans l’ordre de votre liste."
+
+#: templates/core/methodology.html
+msgid ""
+"The shuffle is random and nothing is stored. Without JavaScript the address "
+"holds the order, so the same link shows the same cards."
+msgstr ""
+"Le mélange est aléatoire et rien n’est enregistré. Sans JavaScript, "
+"l’adresse garde l’ordre : le même lien montre les mêmes cartes."
+
+#: templates/decks/detail.html
+#, python-format
+msgid ""
+"%(count)s card, no commander: the numbers hold under the Commander rules."
+msgid_plural ""
+"%(count)s cards, no commander: the numbers hold under the Commander rules."
+msgstr[0] ""
+"%(count)s carte, pas de commandant : les chiffres valent selon les règles "
+"Commander."
+msgstr[1] ""
+"%(count)s cartes, pas de commandant : les chiffres valent selon les règles "
+"Commander."
+
+#: templates/simulations/_strategies.html
+#, python-format
+msgid "by turn %(turn)s, +%(extra)s cards"
+msgstr "au tour %(turn)s, +%(extra)s cartes"
+
+#: templates/core/methodology.html
+msgid ""
+"Beside each card that could go: its role, how many the deck has, and how "
+"many the template has."
+msgstr ""
+"À côté de chaque carte qui pourrait sortir : son rôle, combien le deck en a "
+"et combien le modèle en prévoit."
+
+#: simulations/cuts.py
+#, python-format
+msgid "%(role)s %(count)s / ~%(high)s"
+msgstr "%(role)s %(count)s / ~%(high)s"
+
+#: templates/decks/detail.html
+msgid "template"
+msgstr "modèle"
+
+#: templates/decks/detail.html
+msgid "card without a role"
+msgid_plural "cards without a role"
+msgstr[0] "carte sans rôle"
+msgstr[1] "cartes sans rôle"
+
+#: templates/decks/_themes.html
+msgid "No known theme; plenty of good decks have none."
+msgstr "Aucun thème connu ; bien des bons decks n'en ont pas."
+
+#: templates/decks/_engines.html
+msgid "No engine: we found no theme."
+msgstr "Aucun moteur : nous n'avons trouvé aucun thème."
+
+#: templates/decks/_card_explorer.html
+msgid "How it is counted"
+msgstr "Comment c'est compté"
+
+#: templates/decks/_engines.html
+msgid "↻ works again and again."
+msgstr "↻ agit encore et encore."
+
+#: templates/core/methodology.html
+msgid ""
+"Under the engines, each theme piece by piece: the percentage is how likely "
+"you have seen a card of every piece by turn four - a hand of 7, one draw a "
+"turn, no mulligan, calculated from your list."
+msgstr ""
+"Sous les moteurs, chaque thème pièce par pièce : le pourcentage indique la "
+"probabilité d'avoir vu une carte de chaque pièce au tour quatre - une main "
+"de 7, une pioche par tour, sans mulligan, calculé à partir de votre liste."
+
+#: looks/colours.py
+msgid "Enter a colour as #rrggbb or rgba(r, g, b, a)."
+msgstr "Saisissez une couleur au format #rrggbb ou rgba(r, g, b, a)."
+
+#: looks/images.py
+msgid "The image is larger than 5 MB."
+msgstr "L’image dépasse 5 Mo."
+
+#: looks/images.py
+msgid "The image has more than 25 megapixels."
+msgstr "L’image dépasse 25 mégapixels."
+
+#: looks/images.py
+msgid "Upload a PNG, JPEG or WebP image."
+msgstr "Envoyez une image PNG, JPEG ou WebP."
+
+msgid "Customisation"
+msgstr "Personnalisation"
+
+msgid "Your own mat and sleeves."
+msgstr "Votre propre tapis et vos propres protège-cartes."
+
+msgid "Only you see it."
+msgstr "Vous seul le voyez."
+
+msgid "Please check the marked fields."
+msgstr "Veuillez vérifier les champs signalés."
+
+msgid "Mat"
+msgstr "Tapis"
+
+msgid "Sleeves"
+msgstr "Protège-cartes"
+
+msgid "Your own image"
+msgstr "Votre propre image"
+
+#, python-format
+msgid "Upload a mat (PNG, JPEG or WebP, up to %(max_mb)s MB)"
+msgstr "Téléverser un tapis (PNG, JPEG ou WebP, jusqu’à %(max_mb)s Mo)"
+
+#, python-format
+msgid "Upload a sleeve (PNG, JPEG or WebP, up to %(max_mb)s MB)"
+msgstr ""
+"Téléverser un protège-carte (PNG, JPEG ou WebP, jusqu’à %(max_mb)s Mo)"
+
+msgid "Seam"
+msgstr "Couture"
+
+msgid "Seam colour"
+msgstr "Couleur de la couture"
+
+msgid "Inner sleeve"
+msgstr "Sous-protège-carte"
+
+msgid "Inner sleeve colour"
+msgstr "Couleur du sous-protège-carte"
+
+msgid "Back to the standard"
+msgstr "Revenir au standard"
+
+msgid "Back to the standard look."
+msgstr "Retour à l’apparence standard."
+
+msgid "Your look is saved."
+msgstr "Votre apparence est enregistrée."
+
+msgid "Choose a colour."
+msgstr "Choisissez une couleur."
+
+msgid "Choose an image to upload."
+msgstr "Choisissez une image à téléverser."
+
+msgid "Ink"
+msgstr "Encre"
+
+msgid "Felt"
+msgstr "Feutre"
+
+msgid "Blood"
+msgstr "Sang"
+
+msgid "Water"
+msgstr "Eau"
+
+msgid "Parchment"
+msgstr "Parchemin"
+
+msgid "Verdigris"
+msgstr "Vert-de-gris"
+
+msgid "Gold"
+msgstr "Or"
+
+msgid ""
+"Images you upload for your mat and sleeves, stored anew without what a "
+"camera writes into a photo (such as the place and the device)"
+msgstr ""
+"Les images que vous téléversez pour votre tapis et vos protège-cartes, "
+"réenregistrées sans ce qu’un appareil photo écrit dans une photo (comme le "
+"lieu et l’appareil)"
+
+msgid "To show your deck in your own look, to you only (contract)"
+msgstr ""
+"Pour afficher votre deck dans votre propre apparence, à vous seul (contrat)"
+
+msgid ""
+"Until you change them, go back to the standard look, or delete the account"
+msgstr ""
+"Jusqu’à ce que vous les changiez, reveniez à l’apparence standard ou "
+"supprimiez le compte"
+
+msgid ""
+"Your own mat and sleeves: pick a template or upload an image (PNG, JPEG or "
+"WebP, up to 5 MB). Add an inner sleeve or a seam in a colour of your choice."
+" Only you see your look; a shared report shows the standard one."
+msgstr ""
+"Votre propre tapis et vos propres protège-cartes : choisissez un modèle ou "
+"téléversez une image (PNG, JPEG ou WebP, jusqu’à 5 Mo). Ajoutez un sous-"
+"protège-carte ou une couture dans la couleur de votre choix. Vous seul voyez"
+" votre apparence ; un rapport partagé montre l’apparence standard."
+
+msgid ""
+"We store an image anew as WebP; what a camera writes into a photo, such as "
+"the place and the device, is not kept. Your images are deleted with your "
+"look or your account."
+msgstr ""
+"Nous réenregistrons chaque image en WebP ; ce qu’un appareil photo écrit "
+"dans une photo, comme le lieu et l’appareil, n’est pas conservé. Vos images "
+"sont supprimées avec votre apparence ou votre compte."
+
+msgid "For all decks"
+msgstr "Pour tous les decks"
+
+msgid "Only for this deck"
+msgstr "Uniquement pour ce deck"
+
+msgid "Which decks wear it"
+msgstr "Quels decks l’affichent"
+
+msgid "Every deck of yours wears it."
+msgstr "Tous vos decks l’affichent."
+
+msgid "A look per deck: Koi and Kraken"
+msgstr "Une apparence par deck : Koi et Kraken"
+
+msgid "Back to the look of all decks"
+msgstr "Revenir à l’apparence de tous les decks"
+
+msgid "This deck wears the look of all decks again."
+msgstr "Ce deck reprend l’apparence de tous les decks."
+
+#, python-format
+msgid ""
+"Your plan keeps %(limit)s look. Let another deck wear the look of all decks "
+"first."
+msgid_plural ""
+"Your plan keeps %(limit)s looks. Let another deck wear the look of all decks"
+" first."
+msgstr[0] ""
+"Votre formule conserve %(limit)s apparence. Remettez d’abord un autre deck "
+"sur l’apparence de tous les decks."
+msgstr[1] ""
+"Votre formule conserve %(limit)s apparences. Remettez d’abord un autre deck "
+"sur l’apparence de tous les decks."
+
+msgid "Looks for mat and sleeves:"
+msgstr "Apparences du tapis et des protège-cartes :"
+
+#, python-format
+msgid "%(looks)s, one per deck"
+msgstr "%(looks)s, une par deck"
+
+msgid "1, for every deck"
+msgstr "1, pour tous les decks"
+
+msgid ""
+"You change the look from a deck's page. On the free plan the change is for "
+"every deck; Koi and Kraken can keep it to that deck, up to ten looks in all."
+msgstr ""
+"Vous modifiez l’apparence depuis la page d’un deck. Avec la formule "
+"gratuite, la modification vaut pour tous les decks ; Koi et Kraken peuvent "
+"la limiter à ce deck, jusqu’à dix apparences en tout."
+
+#: templates/core/home.html
+msgid "Know your deck like you played it since childhood."
+msgstr "Connaissez votre deck comme si vous y jouiez depuis l’enfance."
+
+#: templates/core/home.html
+msgid "A childhood of games, in one evening."
+msgstr "Une enfance de parties, en une seule soirée."
+
+#: decks/graph.py
+msgid "Combo pieces"
+msgstr "Pièces de combo"
+
+#: decks/graph.py
+msgid "Engines and pairs"
+msgstr "Moteurs et paires"
+
+#: decks/graph.py
+msgid "Other"
+msgstr "Autres"
+
+#: templates/decks/_graph.html
+msgid "What holds the deck together"
+msgstr "Ce qui fait tenir le deck"
+
+#: templates/decks/_graph.html
+msgid ""
+"Each dot is a card, each line two cards that work together. The bigger the "
+"dot, the more it joins."
+msgstr ""
+"Chaque point est une carte, chaque trait deux cartes qui jouent ensemble. "
+"Plus le point est gros, plus il relie."
+
+#: templates/decks/_graph.html
+msgid "Your deck as a network of cards"
+msgstr "Votre deck comme un réseau de cartes"
+
+#: templates/decks/_graph.html
+#, python-format
+msgid "%(name)s: joined to %(lines)s card"
+msgid_plural "%(name)s: joined to %(lines)s cards"
+msgstr[0] "%(name)s : relié à %(lines)s carte"
+msgstr[1] "%(name)s : relié à %(lines)s cartes"
+
+#: templates/decks/_graph.html
+msgid "pair"
+msgstr "paire"
+
+#: templates/decks/_graph.html
+msgid "engine"
+msgstr "moteur"
+
+#: templates/decks/_graph.html
+msgid "combo"
+msgstr "combo"
+
+#: templates/decks/_graph.html
+msgid "no line yet"
+msgstr "pas encore de trait"
+
+#: templates/decks/_graph.html
+msgid "could go"
+msgstr "pourrait sortir"
+
+#: templates/decks/_graph.html
+#, python-format
+msgid "%(count)s loner is a cut candidate:"
+msgid_plural "%(count)s loners are cut candidates:"
+msgstr[0] "%(count)s carte isolée peut sortir :"
+msgstr[1] "%(count)s cartes isolées peuvent sortir :"
+
+#: templates/decks/_graph.html
+msgid "The same as a list"
+msgstr "La même chose en liste"
+
+#: templates/decks/_graph.html
+msgid "No line yet"
+msgstr "Pas encore de trait"
+
+#: templates/simulations/annotate.html
+msgid "More about this card"
+msgstr "En savoir plus sur cette carte"
+
+#: templates/simulations/_insight.html
+msgid "Strong with"
+msgstr "Forte avec"
+
+#: templates/simulations/_insight.html
+#, python-format
+msgid "%(count)s in your deck:"
+msgstr "%(count)s dans ton deck :"
+
+#: templates/simulations/_insight.html
+msgid "None in your deck yet."
+msgstr "Aucune dans ton deck pour l’instant."
+
+#: templates/simulations/_insight.html
+msgid ""
+"None of the deck's themes needs this card yet, so it has no partner here."
+msgstr ""
+"Aucun des thèmes du deck n’a encore besoin de cette carte, elle n’a donc pas"
+" de partenaire ici."
+
+#: templates/simulations/_insight.html
+msgid "all in your deck"
+msgstr "tout est dans ton deck"
+
+#: templates/simulations/_insight.html
+msgid "Missing:"
+msgstr "Il manque :"
+
+#: templates/simulations/_insight.html
+msgid "Also needs:"
+msgstr "Il faut aussi :"
+
+#: templates/simulations/_insight.html
+msgid "More combos with this card on Commander Spellbook"
+msgstr "Plus de combos avec cette carte sur Commander Spellbook"
+
+#: templates/simulations/_insight.html
+msgid "Commander Spellbook knows no combo with this card."
+msgstr "Commander Spellbook ne connaît aucun combo avec cette carte."
+
+#: templates/simulations/_insight.html
+#, python-format
+msgid ""
+"Commander Spellbook could not be reached; this is its answer from %(date)s."
+msgstr "Commander Spellbook est injoignable ; voici sa réponse du %(date)s."
+
+#: templates/simulations/_insight.html
+msgid "Commander Spellbook could not be reached. Try again in a few minutes."
+msgstr "Commander Spellbook est injoignable. Réessaie dans quelques minutes."
+
+#: templates/simulations/_insight.html
+msgid "Combos: Commander Spellbook · Card data: Scryfall"
+msgstr "Combos : Commander Spellbook · Données des cartes : Scryfall"
+
+#: templates/simulations/_card_ai.html
+msgid "What else it is good for"
+msgstr "À quoi d'autre elle sert"
+
+#: templates/simulations/_card_ai.html
+msgid ""
+"Written by an AI (Mistral) from the card texts alone. An idea, not checked, "
+"unless a combo backs it."
+msgstr ""
+"Écrit par une IA (Mistral) à partir des seuls textes des cartes. Une idée, "
+"non vérifiée, sauf si un combo la confirme."
+
+#: templates/simulations/_card_ai.html
+msgid "A combo on Commander Spellbook backs it"
+msgstr "Un combo sur Commander Spellbook le confirme"
+
+#: templates/simulations/_card_ai.html
+msgid "The AI found nothing it could say from the card texts alone."
+msgstr "L'IA n'a rien trouvé à dire à partir des seuls textes des cartes."
+
+#: templates/simulations/_card_ai.html
+msgid "See the plans"
+msgstr "Voir les formules"
+
+#: templates/simulations/_card_ai.html
+msgid ""
+"The AI could not be reached. Nothing was counted; try again in a moment."
+msgstr ""
+"L'IA est injoignable. Rien n'a été décompté ; réessaie dans un instant."
+
+#: templates/simulations/_card_ai.html
+msgid "Ask the AI"
+msgstr "Demander à l'IA"
+
+#: templates/simulations/_card_ai.html
+msgid "Included in your plan."
+msgstr "Inclus dans ta formule."
+
+#: templates/simulations/_card_ai.html
+#, python-format
+msgid "%(left)s question left this month."
+msgid_plural "%(left)s questions left this month."
+msgstr[0] "Encore %(left)s question ce mois-ci."
+msgstr[1] "Encore %(left)s questions ce mois-ci."
+
+#: billing/views.py
+msgid "Asking the AI about a card needs an account."
+msgstr "Pour interroger l'IA sur une carte, il faut un compte."
+
+#: billing/views.py
+#, python-format
+msgid "You have asked the AI about %(used)s of %(limit)s card this month."
+msgid_plural ""
+"You have asked the AI about %(used)s of %(limit)s cards this month."
+msgstr[0] "Tu as interrogé l'IA sur %(used)s carte sur %(limit)s ce mois-ci."
+msgstr[1] "Tu as interrogé l'IA sur %(used)s cartes sur %(limit)s ce mois-ci."
+
+#: billing/views.py
+msgid "Card insights"
+msgstr "Questions à l'IA sur les cartes"
+
+#: templates/simulations/_insight_dialog.html
+msgid "Loading…"
+msgstr "Chargement…"
+
+#: templates/simulations/_insight_dialog.html
+msgid "This could not be loaded. Try again in a moment."
+msgstr "Impossible de charger ceci. Réessaie dans un instant."
+
+#: templates/simulations/_insight_dialog.html
+msgid "Close"
+msgstr "Fermer"
+
+#: templates/playtest/_board.html
+#, python-format
+msgid "More about %(name)s"
+msgstr "En savoir plus sur %(name)s"
+
+#: decks/photos.py
+msgid "A photo may be at most 10 MB."
+msgstr "Une photo peut faire au plus 10 Mo."
+
+#: decks/photos.py
+msgid "Only JPEG, PNG and WebP photos can be read."
+msgstr "Seules les photos JPEG, PNG et WebP peuvent être lues."
+
+#: decks/photos.py
+msgid "This photo has too many pixels to be a photo of cards."
+msgstr "Cette photo a trop de pixels pour être une photo de cartes."
+
+#: decks/photos.py
+msgid "This file is not a photo that can be read."
+msgstr "Ce fichier n'est pas une photo lisible."
+
+msgid "Decks read from photos"
+msgstr "Decks lus depuis des photos"
+
+msgid "Reading a deck from photos needs an account."
+msgstr "Lire un deck depuis des photos demande un compte."
+
+msgid ""
+"The photos could not be read just now. Nothing was counted; try again in a "
+"moment."
+msgstr ""
+"Les photos n’ont pas pu être lues pour l’instant. Rien n’a été compté ; "
+"réessayez dans un instant."
+
+msgid ""
+"No card title could be read on these photos. Nothing was counted. Lay the "
+"cards side by side with their titles in the light, and try again."
+msgstr ""
+"Aucun titre de carte n’a pu être lu sur ces photos. Rien n’a été compté. "
+"Posez les cartes côte à côte, titres à la lumière, et réessayez."
+
+msgid "Choose at least one photo."
+msgstr "Choisissez au moins une photo."
+
+#, python-format
+msgid "Photo %(number)s: %(reason)s"
+msgstr "Photo %(number)s : %(reason)s"
+
+msgid "Keep at least one card to save a deck."
+msgstr "Gardez au moins une carte pour enregistrer un deck."
+
+msgid "Deck from photos"
+msgstr "Deck depuis des photos"
+
+msgid "No list at hand?"
+msgstr "Pas de liste sous la main ?"
+
+msgid "Read the deck from photos of your cards"
+msgstr "Lire le deck depuis des photos de vos cartes"
+
+msgid "A deck from photos"
+msgstr "Un deck depuis des photos"
+
+msgid "Photograph your cards, check what was read, and save the deck."
+msgstr ""
+"Photographiez vos cartes, vérifiez ce qui a été lu et enregistrez le deck."
+
+msgid "Photos of your cards"
+msgstr "Photos de vos cartes"
+
+msgid "Drop your photos here"
+msgstr "Déposez vos photos ici"
+
+msgid "Reading the photos…"
+msgstr "Lecture des photos…"
+
+msgid "Read the photos"
+msgstr "Lire les photos"
+
+msgid "Photos that read well"
+msgstr "Des photos faciles à lire"
+
+msgid ""
+"Nine to twenty cards a photo, side by side or fanned so every title shows."
+msgstr ""
+"Neuf à vingt cartes par photo, côte à côte ou en éventail pour que chaque "
+"titre soit visible."
+
+msgid "Good light, no glare on the titles, the phone held straight above."
+msgstr ""
+"Bonne lumière, pas de reflet sur les titres, le téléphone tenu bien au-"
+"dessus."
+
+msgid ""
+"A card seen twice is counted once; basic lands are counted as often as they "
+"are seen."
+msgstr ""
+"Une carte vue deux fois compte une fois ; les terrains de base comptent "
+"autant de fois qu’ils sont vus."
+
+msgid "Have a list already? Import it instead."
+msgstr "Vous avez déjà une liste ? Importez-la plutôt."
+
+msgid ""
+"Lay your cards out with their titles showing and take a few photos. The "
+"titles are read, you check the list, and only then is the deck saved."
+msgstr ""
+"Disposez vos cartes titres visibles et prenez quelques photos. Les titres "
+"sont lus, vous vérifiez la liste, et seulement ensuite le deck est "
+"enregistré."
+
+msgid "or <span class=\"underline\">click to choose them</span>"
+msgstr "ou <span class=\"underline\">cliquez pour les choisir</span>"
+
+msgid ""
+"The photos are made small, sent to Mistral AI in the EU to read the titles, "
+"and then dropped: they are never stored. Photograph only cards - no people, "
+"no papers."
+msgstr ""
+"Les photos sont réduites, envoyées à Mistral AI dans l’UE pour lire les "
+"titres, puis supprimées : elles ne sont jamais conservées. Ne photographiez "
+"que des cartes – ni personnes, ni papiers."
+
+msgid "Check the cards"
+msgstr "Vérifier les cartes"
+
+msgid ""
+"What the photos showed, to keep, change or leave out before the deck is "
+"saved."
+msgstr ""
+"Ce que montraient les photos, à garder, changer ou écarter avant "
+"d’enregistrer le deck."
+
+msgid "Nothing is saved until you press “Save the deck”."
+msgstr ""
+"Rien n’est enregistré tant que vous n’appuyez pas sur « Enregistrer le deck "
+"»."
+
+msgid "Pick the card it is, or keep it as read and fix it later."
+msgstr ""
+"Choisissez la bonne carte, ou gardez-la telle que lue et corrigez-la plus "
+"tard."
+
+msgid "Keep as read, fix it later"
+msgstr "Garder telle que lue, corriger plus tard"
+
+msgid "Not a card – leave it out"
+msgstr "Pas une carte – l’écarter"
+
+msgid "Untick a card to leave it out. A card read wrongly: “Not this card”."
+msgstr ""
+"Décochez une carte pour l’écarter. Une carte mal lue : « Pas cette carte »."
+
+msgid "Leave it out"
+msgstr "L’écarter"
+
+msgid "Not among them? Leave it out and find the card below."
+msgstr "Pas dans la liste ? Écartez-la et cherchez la carte plus bas."
+
+msgid "Not this card"
+msgstr "Pas cette carte"
+
+msgid "Find a card that is missing"
+msgstr "Chercher une carte manquante"
+
+msgid "Tick the card, then search again or save."
+msgstr "Cochez la carte, puis cherchez encore ou enregistrez."
+
+msgid "No card by that name."
+msgstr "Aucune carte de ce nom."
+
+msgid "Deck name (optional)"
+msgstr "Nom du deck (facultatif)"
+
+msgid "Save the deck"
+msgstr "Enregistrer le deck"
+
+msgid "Start again with other photos"
+msgstr "Recommencer avec d’autres photos"
+
+msgid "The commander is chosen on the deck page after saving."
+msgstr "Le commandant se choisit sur la page du deck après l’enregistrement."
+
+#, python-format
+msgid "Read as “%(name)s”"
+msgstr "Lu comme « %(name)s »"
+
+#, python-format
+msgid "Read as “%(name)s”. Which card is it?"
+msgstr "Lu comme « %(name)s ». Quelle carte est-ce ?"
+
+#, python-format
+msgid "read as “%(name)s”"
+msgstr "lu comme « %(name)s »"
+
+#, python-format
+msgid "Copies of %(name)s"
+msgstr "Exemplaires de %(name)s"
+
+#, python-format
+msgid "At most %(count)s photo at a time."
+msgid_plural "At most %(count)s photos at a time."
+msgstr[0] "Au plus %(count)s photo à la fois."
+msgstr[1] "Au plus %(count)s photos à la fois."
+
+#, python-format
+msgid "Up to %(count)s photo, JPEG, PNG or WebP."
+msgid_plural "Up to %(count)s photos, JPEG, PNG or WebP."
+msgstr[0] "Jusqu’à %(count)s photo, JPEG, PNG ou WebP."
+msgstr[1] "Jusqu’à %(count)s photos, JPEG, PNG ou WebP."
+
+#, python-format
+msgid "You can read %(left)s more deck from photos this month."
+msgid_plural "You can read %(left)s more decks from photos this month."
+msgstr[0] ""
+"Ce mois-ci, vous pouvez encore lire %(left)s deck depuis des photos."
+msgstr[1] ""
+"Ce mois-ci, vous pouvez encore lire %(left)s decks depuis des photos."
+
+#, python-format
+msgid "Read from %(count)s photo."
+msgid_plural "Read from %(count)s photos."
+msgstr[0] "Lu depuis %(count)s photo."
+msgstr[1] "Lu depuis %(count)s photos."
+
+#, python-format
+msgid ""
+"Photo %(numbers)s could not be read. If cards are missing, find them below "
+"or take that photo again."
+msgid_plural ""
+"Photos %(numbers)s could not be read. If cards are missing, find them below "
+"or take those photos again."
+msgstr[0] ""
+"La photo %(numbers)s n’a pas pu être lue. S’il manque des cartes, cherchez-"
+"les plus bas ou reprenez cette photo."
+msgstr[1] ""
+"Les photos %(numbers)s n’ont pas pu être lues. S’il manque des cartes, "
+"cherchez-les plus bas ou reprenez ces photos."
+
+#, python-format
+msgid "%(count)s title not found"
+msgid_plural "%(count)s titles not found"
+msgstr[0] "%(count)s titre introuvable"
+msgstr[1] "%(count)s titres introuvables"
+
+#, python-format
+msgid "%(count)s card to save"
+msgid_plural "%(count)s cards to save"
+msgstr[0] "%(count)s carte à enregistrer"
+msgstr[1] "%(count)s cartes à enregistrer"
+
+#, python-format
+msgid "You have read %(used)s of %(limit)s deck from photos this month."
+msgid_plural ""
+"You have read %(used)s of %(limit)s decks from photos this month."
+msgstr[0] ""
+"Vous avez lu %(used)s deck sur %(limit)s depuis des photos ce mois-ci."
+msgstr[1] ""
+"Vous avez lu %(used)s decks sur %(limit)s depuis des photos ce mois-ci."
+
+msgid "Tick the box first: the photos are only sent once you agree."
+msgstr ""
+"Cochez d’abord la case : les photos ne sont envoyées qu’une fois votre "
+"accord donné."
+
+msgid ""
+"Photos of your cards, to read a deck from them; when you agreed to send them"
+msgstr ""
+"Les photos de vos cartes, pour en lire un deck ; la date de votre accord "
+"pour les envoyer"
+
+msgid ""
+"To read the card titles on them (your consent, Art. 6(1)(a), asked once "
+"before the first photos go)"
+msgstr ""
+"Pour lire les titres des cartes (votre consentement, art. 6(1)(a), demandé "
+"une fois avant l’envoi des premières photos)"
+
+msgid ""
+"The photos are never kept: made small, read and dropped in the same request."
+" The card names read wait 7 days for you to check them. When you agreed: "
+"until you delete the account"
+msgstr ""
+"Les photos ne sont jamais conservées : réduites, lues et supprimées dans la "
+"même requête. Les noms de cartes lus attendent 7 jours que vous les "
+"vérifiiez. La date de votre accord : jusqu’à la suppression du compte"
+
+msgid ""
+"<strong>Mistral AI</strong> (Mistral AI SAS, Paris, France) - writes the "
+"deck summary on the deck page and picks cards for its strategies. Our server"
+" sends Mistral <strong>the deck's card names, their categories and counts, "
+"the commander, the mana curve, its combos, the odds of drawing each "
+"category, worked out from the list, and lists of cards from the card "
+"database that would fit it</strong> - nothing about you: not your email, not"
+" your account, not your deck's name, not your IP address. Mistral processes "
+"it in the EU, keeps each request for up to 30 days to detect abuse, then "
+"deletes it, and does not use it to train its models. You can switch "
+"summaries off under Settings on \"Your plan\", and then nothing is sent. <a "
+"href=\"https://legal.mistral.ai/terms\" class=\"underline hover:text-"
+"ink-700\" rel=\"noopener\">Mistral's terms</a>."
+msgstr ""
+"<strong>Mistral AI</strong> (Mistral AI SAS, Paris, France) — rédige le "
+"résumé du deck sur la page du deck et choisit des cartes pour ses "
+"stratégies. Notre serveur envoie à Mistral <strong>les noms des cartes du "
+"deck, leurs catégories et leurs nombres, le commandant, la courbe de mana, "
+"ses combos, les probabilités de piocher chaque catégorie, calculées à partir"
+" de la liste, et des listes de cartes de la base de données de cartes qui "
+"lui conviendraient</strong> — rien sur vous : ni votre e-mail, ni votre "
+"compte, ni le nom de votre deck, ni votre adresse IP. Mistral les traite "
+"dans l'UE, conserve chaque requête jusqu'à 30 jours pour détecter les abus, "
+"puis la supprime, et ne l'utilise pas pour entraîner ses modèles. Vous "
+"pouvez désactiver les résumés via « Masquer les résumés » sur un rapport, et"
+" plus rien n'est alors envoyé. <a href=\"https://legal.mistral.ai/terms\" "
+"class=\"underline hover:text-ink-700\" rel=\"noopener\">Conditions de "
+"Mistral</a>."
+
+msgid ""
+"I agree that my photos are sent to Mistral AI in the EU to read the card "
+"titles."
+msgstr ""
+"J’accepte que mes photos soient envoyées à Mistral AI dans l’UE pour lire "
+"les titres des cartes."
+
+msgid ""
+"<strong>Mistral AI</strong>, also - when you press \"Ask the AI\" about a "
+"card, our server sends Mistral <strong>the rules text of that card and of at"
+" most eight cards it could work with</strong>, and nothing about you. When "
+"you read a deck from photos, and only after you agree to it, our server "
+"sends Mistral <strong>each photo, made small and stripped of what a camera "
+"writes into it (such as the place and the device)</strong>, to read the card"
+" titles. We keep no photo. Photograph only cards: a person or a paper in the"
+" picture would be sent too. The same terms apply as above."
+msgstr ""
+"<strong>Mistral AI</strong>, également — quand vous appuyez sur « Ask the AI"
+" » pour une carte, notre serveur envoie à Mistral <strong>le texte de règles"
+" de cette carte et d’au plus huit cartes avec lesquelles elle pourrait "
+"fonctionner</strong>, et rien sur vous. Quand vous lisez un deck à partir de"
+" photos, et seulement après votre accord, notre serveur envoie à Mistral "
+"<strong>chaque photo, réduite et débarrassée de ce qu’un appareil y inscrit "
+"(comme le lieu et l’appareil)</strong>, pour lire les titres des cartes. "
+"Nous ne gardons aucune photo. Ne photographiez que des cartes : une personne"
+" ou un papier sur l’image serait envoyé aussi. Les mêmes conditions que ci-"
+"dessus s’appliquent."
+
+msgid "A deck box with a goldfish sticker"
+msgstr "Une boîte de deck avec un autocollant de poisson rouge"
+
+msgid "A pack of sleeves"
+msgstr "Un paquet de protège-cartes"
+
+msgid "The shop floor"
+msgstr "La boutique"
+
+msgid "The door"
+msgstr "La porte"
+
+msgid "Outside it is dark already. Inside, table three is waiting."
+msgstr "Dehors, il fait déjà nuit. Dedans, la table trois vous attend."
+
+msgid ""
+"The street, and the evening coming. You came in for a reason: Wednesday "
+"Commander starts at seven, and your deck is not ready."
+msgstr ""
+"La rue, et le soir qui tombe. Vous êtes venu pour une raison : le Commander "
+"du mercredi commence à sept heures, et votre deck n’est pas prêt."
+
+msgid "The wall of boosters"
+msgstr "Le mur de boosters"
+
+msgid ""
+"Boosters up to the ceiling, every set of the last years. Not tonight: you "
+"came for sleeves."
+msgstr ""
+"Des boosters jusqu’au plafond, toutes les extensions des dernières années. "
+"Pas ce soir : vous êtes venu pour des protège-cartes."
+
+msgid "The notice board"
+msgstr "Le tableau d’affichage"
+
+msgid ""
+"“Wednesday Commander, 7 pm. Bring a deck, bring snacks, bring a friend.” "
+"Below it, someone looking for a fourth player since March."
+msgstr ""
+"« Commander du mercredi, 19 h. Apportez un deck, des en-cas et un ami. » En "
+"dessous, quelqu’un cherche un quatrième joueur depuis mars."
+
+msgid "The glass case of singles"
+msgstr "La vitrine des cartes à l’unité"
+
+msgid ""
+"Singles under glass, sorted by colour. Your deck needs nothing from here "
+"tonight, which is a first."
+msgstr ""
+"Des cartes à l’unité sous verre, triées par couleur. Votre deck n’a besoin "
+"de rien ici ce soir, c’est une première."
+
+msgid "The shopkeeper at the counter"
+msgstr "La commerçante au comptoir"
+
+msgid ""
+"“That's Sam's deck box! He has been looking for it all week. Here - the last"
+" pack of sleeves, from the back. On the house.”"
+msgstr ""
+"« C’est la boîte de deck de Sam ! Il la cherche depuis une semaine. Tenez, "
+"le dernier paquet de protège-cartes, de la réserve. C’est offert. »"
+
+msgid "“Table three is free. Have a good game.”"
+msgstr "« La table trois est libre. Bonne partie ! »"
+
+msgid ""
+"“Evening! Sleeves? The shelf is empty, sorry. I might have a pack in the "
+"back… Oh, and if you see a deck box lying about at the tables: someone is "
+"missing one.”"
+msgstr ""
+"« Bonsoir ! Des protège-cartes ? Le rayon est vide, désolée. J’en ai peut-"
+"être un paquet dans la réserve… Ah, et si vous voyez une boîte de deck qui "
+"traîne près des tables : quelqu’un en a perdu une. »"
+
+msgid "The play tables"
+msgstr "Les tables de jeu"
+
+msgid ""
+"You sit down at table three, sleeve the deck and shuffle. It plays well - as"
+" far as anyone can tell before playing it."
+msgstr ""
+"Vous vous asseyez à la table trois, protégez le deck et mélangez. Il joue "
+"bien, autant qu’on puisse le dire avant de l’avoir joué."
+
+msgid ""
+"Under a chair: a deck box with a goldfish sticker on it. You pick it up."
+msgstr ""
+"Sous une chaise : une boîte de deck avec un autocollant de poisson rouge. "
+"Vous la ramassez."
+
+msgid "Table three. Your deck, sleeved, shuffled."
+msgstr "La table trois. Votre deck, protégé, mélangé."
+
+msgid ""
+"The tables fill up at seven. Table three is free, but not with a deck in "
+"bare cards."
+msgstr ""
+"Les tables se remplissent à sept heures. La table trois est libre, mais pas "
+"pour un deck sans protège-cartes."
+
+msgid "A door has opened behind the flask. Go in?"
+msgstr "Une porte s’est ouverte derrière le flacon. Entrer ?"
+
+msgid "A small game in a card shop, an evening before Wednesday Commander."
+msgstr ""
+"Un petit jeu dans une boutique de cartes, un soir avant le Commander du "
+"mercredi."
+
+msgid "A card shop, made up. Wednesday, a quarter to seven."
+msgstr ""
+"Une boutique de cartes, inventée. Mercredi, sept heures moins le quart."
+
+msgid "The shop needs JavaScript to be played."
+msgstr "La boutique a besoin de JavaScript pour être jouée."
+
+msgid ""
+"You step in from the street. It smells of cardboard and coffee. Look around:"
+" everything here can be looked at or used."
+msgstr ""
+"Vous entrez depuis la rue. Ça sent le carton et le café. Regardez autour de "
+"vous : tout ici peut être regardé ou utilisé."
+
+msgid "Look at"
+msgstr "Regarder"
+
+msgid "You carry"
+msgstr "Vous portez"
+
+msgid "Your deck, in bare cards."
+msgstr "Votre deck, sans protège-cartes."
+
+msgid "The end - for tonight."
+msgstr "Fin, pour ce soir."
+
+msgid "Goldfish your own deck"
+msgstr "Goldfisher votre propre deck"
+
+msgid "Play again"
+msgstr "Rejouer"
+
+msgid ""
+"The photos are larger than 30 MB together. Send fewer at a time, or smaller "
+"ones."
+msgstr ""
+"Les photos dépassent 30 Mo au total. Envoyez-en moins à la fois, ou de plus "
+"petites."
+
+#: templates/core/privacy.html
+msgid ""
+"<strong>Mistral AI</strong> (Mistral AI SAS, Paris, France) - writes the "
+"deck summary on the deck page and picks cards for its strategies. Our server"
+" sends Mistral <strong>the deck's card names, their categories and counts, "
+"the commander, the mana curve, its combos, the odds of drawing each "
+"category, worked out from the list, and lists of cards from the card "
+"database that would fit it</strong> - nothing about you: not your email, not"
+" your account, not your deck's name, not your IP address. Mistral processes "
+"it in the EU, keeps nothing once the answer is written (zero data "
+"retention), and does not use it to train its models. You can switch "
+"summaries off under Settings on \"Your plan\", and then nothing is sent. <a "
+"href=\"https://legal.mistral.ai/terms\" class=\"underline hover:text-"
+"ink-700\" rel=\"noopener\">Mistral's terms</a>."
+msgstr ""
+"<strong>Mistral AI</strong> (Mistral AI SAS, Paris, France) — rédige le "
+"résumé du deck sur la page du deck et choisit des cartes pour ses "
+"stratégies. Notre serveur envoie à Mistral <strong>les noms des cartes du "
+"deck, leurs catégories et leurs nombres, le commandant, la courbe de mana, "
+"ses combos, les probabilités de piocher chaque catégorie, calculées à partir"
+" de la liste, et des listes de cartes de la base de données de cartes qui "
+"lui conviendraient</strong> — rien sur vous : ni votre e-mail, ni votre "
+"compte, ni le nom de votre deck, ni votre adresse IP. Mistral les traite "
+"dans l'UE, ne conserve rien une fois la réponse rédigée (conservation zéro "
+"des données), et ne les utilise pas pour entraîner ses modèles. Vous pouvez "
+"désactiver les résumés via « Masquer les résumés » sur un rapport, et plus "
+"rien n'est alors envoyé. <a href=\"https://legal.mistral.ai/terms\" "
+"class=\"underline hover:text-ink-700\" rel=\"noopener\">Conditions de "
+"Mistral</a>."
+
+#: templates/decks/photos_check.html
+#, python-format
+msgid ""
+"Photo %(numbers)s could not be read in full. If cards are missing, find them"
+" below or take that photo again."
+msgid_plural ""
+"Photos %(numbers)s could not be read in full. If cards are missing, find "
+"them below or take those photos again."
+msgstr[0] ""
+"La photo %(numbers)s n’a pas pu être lue en entier. S’il manque des cartes, "
+"cherchez-les plus bas ou reprenez cette photo."
+msgstr[1] ""
+"Les photos %(numbers)s n’ont pas pu être lues en entier. S’il manque des "
+"cartes, cherchez-les plus bas ou reprenez ces photos."
+
+#: templates/decks/photos_check.html
+#, python-format
+msgid "%(count)s of %(size)s card to save"
+msgid_plural "%(count)s of %(size)s cards to save"
+msgstr[0] "%(count)s carte sur %(size)s à enregistrer"
+msgstr[1] "%(count)s cartes sur %(size)s à enregistrer"
+
+#: templates/decks/photos_check.html
+#, python-format
+msgid ""
+"The basic lands are estimated to make %(size)s cards. Please check their "
+"number."
+msgstr ""
+"Les terrains de base sont estimés pour arriver à %(size)s cartes. Vérifiez "
+"leur nombre."
+
+#: templates/decks/photos.html
+msgid "Reading the photos"
+msgstr "Lecture des photos"
+
+#: templates/decks/photos.html
+msgid "Cutting the photos into tiles…"
+msgstr "Découpage des photos en tuiles…"
+
+#: templates/decks/photos.html
+msgid "Reading the titles…"
+msgstr "Lecture des noms…"
+
+#: templates/decks/photos.html
+msgid "Squinting at the small print…"
+msgstr "On plisse les yeux sur les petits caractères…"
+
+#: templates/decks/photos.html
+msgid "Looking past the glare…"
+msgstr "On regarde au-delà des reflets…"
+
+#: templates/decks/photos.html
+msgid "Telling one Swamp from the next. They all look alike."
+msgstr "Distinguer un Marais du suivant. Ils se ressemblent tous."
+
+#: templates/decks/photos.html
+msgid "A card seen twice is still one card."
+msgstr "Une carte vue deux fois reste une seule carte."
+
+#: templates/decks/photos.html
+msgid "Skipping the type lines. Nobody plays “Basic Land”."
+msgstr "On saute les lignes de type. Personne ne joue « Terrain de base »."
+
+#: templates/decks/photos.html
+msgid "Looking up every name in the card list…"
+msgstr "Recherche de chaque nom dans la liste des cartes…"
+
+#: templates/decks/photos.html
+msgid "Counting the basic lands…"
+msgstr "On compte les terrains de base…"
+
+#: templates/decks/photos.html
+msgid "Almost a deck…"
+msgstr "Presque un deck…"
+
+#: decks/photo_views.py
+msgid ""
+"These photos show too many cards at once to read their titles. Nothing was "
+"counted. Take fewer cards per photo, close enough that every title is sharp,"
+" and try again."
+msgstr ""
+"Ces photos montrent trop de cartes à la fois pour en lire les titres. Rien "
+"n’a été compté. Prenez moins de cartes par photo, d’assez près pour que "
+"chaque titre soit net, puis réessayez."
+
+#: templates/decks/photos_check.html
+#, python-format
+msgid ""
+"Photo %(numbers)s shows too many cards to read their titles, so its cards "
+"were left out. Take it again with fewer cards per photo."
+msgid_plural ""
+"Photos %(numbers)s show too many cards to read their titles, so their cards "
+"were left out. Take them again with fewer cards per photo."
+msgstr[0] ""
+"La photo %(numbers)s montre trop de cartes pour en lire les titres : ses "
+"cartes ont été écartées. Reprenez-la avec moins de cartes par photo."
+msgstr[1] ""
+"Les photos %(numbers)s montrent trop de cartes pour en lire les titres : "
+"leurs cartes ont été écartées. Reprenez-les avec moins de cartes par photo."
+
+#: templates/decks/photos_check.html
+#, python-format
+msgid "%(count)s sure"
+msgid_plural "%(count)s sure"
+msgstr[0] "%(count)s sûre"
+msgstr[1] "%(count)s sûres"
+
+#: templates/decks/photos_check.html
+#, python-format
+msgid "%(count)s likely"
+msgid_plural "%(count)s likely"
+msgstr[0] "%(count)s probable"
+msgstr[1] "%(count)s probables"
+
+#: templates/decks/photos_check.html
+#, python-format
+msgid "%(count)s to check, at the bottom"
+msgid_plural "%(count)s to check, at the bottom"
+msgstr[0] "%(count)s à vérifier, tout en bas"
+msgstr[1] "%(count)s à vérifier, tout en bas"
+
+#: templates/decks/_photo_confidence.html
+msgid "sure:"
+msgstr "sûre :"
+
+#: templates/decks/_photo_confidence.html
+msgid "likely:"
+msgstr "probable :"
+
+#: templates/decks/_photo_confidence.html
+msgid "to check:"
+msgstr "à vérifier :"
+
+#: templates/decks/_photo_printing.html
+#, python-format
+msgid "Which printing of %(name)s is yours?"
+msgstr "Quelle impression de %(name)s est la vôtre ?"
+
+#: templates/decks/_photo_printing.html
+msgid "The printings could not be fetched just now. Try again in a minute."
+msgstr ""
+"Les impressions n’ont pas pu être chargées pour l’instant. Réessayez dans "
+"une minute."
+
+#: templates/decks/_photo_printing.html
+msgid "No particular printing"
+msgstr "Aucune impression en particulier"
+
+#: templates/decks/_photo_printing.html
+msgid "Take this printing"
+msgstr "Prendre cette impression"
+
+#: templates/decks/_photo_printing.html
+#, python-format
+msgid "The %(shown)s newest of %(total)s printings."
+msgstr "Les %(shown)s plus récentes sur %(total)s impressions."
+
+#: templates/decks/_photo_printing.html
+msgid "Other printing"
+msgstr "Autre impression"
+
+#: templates/decks/_photo_printing.html
+msgid "Choose printing"
+msgstr "Choisir l’impression"
+
+#: templates/decks/_photo_printing.html
+msgid "Set"
+msgstr "Extension"
+
+#: templates/decks/_photo_printing.html
+msgid "Newest printings"
+msgstr "Impressions les plus récentes"
+
+#: templates/decks/_photo_printing.html
+#, python-format
+msgid ""
+"The %(shown)s newest of %(total)s printings. An older one: pick its set "
+"above."
+msgstr ""
+"Les %(shown)s plus récentes sur %(total)s impressions. Pour une plus "
+"ancienne, choisissez son extension ci-dessus."

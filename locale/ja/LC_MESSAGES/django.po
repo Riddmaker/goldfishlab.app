@@ -15105,3 +15105,1137 @@ msgstr "Commander Brackets に照らした、デッキの速さ。"
 #: templates/decks/_card_tile.html
 msgid "Not in your deck"
 msgstr "デッキにありません"
+
+#: templates/decks/in_hand.html
+#, python-format
+msgid "Deck in hand: %(name)s"
+msgstr "手に取ったデッキ: %(name)s"
+
+#: templates/decks/in_hand.html templates/decks/detail.html
+msgid "Deck in hand"
+msgstr "手に取ったデッキ"
+
+#: templates/decks/in_hand.html
+msgid "Your deck on the table: shuffle it, cut it, look at the top cards."
+msgstr "テーブルの上のデッキ：シャッフルして、カットして、上のカードを見る。"
+
+#: templates/decks/detail.html
+msgid "shuffle it, cut it, look at the top cards."
+msgstr "シャッフルして、カットして、上のカードを見る。"
+
+#: templates/decks/in_hand.html
+msgid "Shuffle"
+msgstr "シャッフル"
+
+#: templates/decks/in_hand.html
+msgid "Cut"
+msgstr "カット"
+
+#: templates/decks/in_hand.html
+msgid "Cards from the top"
+msgstr "上からの枚数"
+
+#: templates/decks/in_hand.html
+msgid "Put them back"
+msgstr "戻す"
+
+#: templates/decks/in_hand.html
+msgid "The table"
+msgstr "テーブル"
+
+#: templates/decks/in_hand.html
+#, python-format
+msgid "The top card"
+msgid_plural "The top %(count)s cards"
+msgstr[0] "上から%(count)s枚"
+
+#: templates/decks/in_hand.html
+#, python-format
+msgid "Cards in the library: %s"
+msgstr "ライブラリーのカード: %s"
+
+#: templates/decks/in_hand.html
+msgid "The deck: arrow keys or a drag turn it, a tap picks it up"
+msgstr "デッキ: 矢印キーかドラッグで回転、タップで持ち上げ"
+
+#: templates/decks/in_hand.html
+msgid "Shuffle them in"
+msgstr "混ぜて戻す"
+
+#: templates/decks/in_hand.html
+msgid "Piles"
+msgstr "山"
+
+#: templates/decks/in_hand.html
+msgid "Deal piles"
+msgstr "山に配る"
+
+#: templates/decks/in_hand.html
+msgid "Stack the piles"
+msgstr "山を重ねる"
+
+#: templates/decks/in_hand.html
+msgid "Pick up"
+msgstr "持ち上げる"
+
+#: templates/decks/in_hand.html
+msgid "Turn over"
+msgstr "裏返す"
+
+#: templates/decks/in_hand.html
+msgid "Rebuild"
+msgstr "並べ直す"
+
+#: templates/decks/in_hand.html
+msgid "Face up"
+msgstr "表向き"
+
+#: templates/decks/in_hand.html
+msgid "Your hand"
+msgstr "手札"
+
+#: templates/decks/in_hand.html
+msgid "Put back on top"
+msgstr "一番上に戻す"
+
+#: templates/decks/in_hand.html
+msgid "Put back at the bottom"
+msgstr "一番下に戻す"
+
+#: templates/decks/in_hand.html
+msgid ""
+"Tap a card to draw it or put it back. Turn the deck to see the bottom card."
+msgstr "カードをタップして引くか戻します。デッキを回すと一番下のカードが見えます。"
+
+#: core/views.py
+msgid "Shuffle, cut, deal piles and draw: your deck as on a table."
+msgstr "シャッフル、カット、山に配る、引く: テーブルの上のようにデッキを扱えます。"
+
+#: templates/core/methodology.html
+msgid ""
+"Your library on a table, without rules. Shuffle it, cut it and look at the "
+"top cards, deal it into piles and stack them again, draw, and put a card "
+"back on top or at the bottom. Turn the deck over to see its bottom card. "
+"Rebuild puts every card back in the order of your list."
+msgstr ""
+"ルールなしで、テーブルの上のライブラリー。シャッフルし、カットして上のカードを見て、山に配ってまた重ね、引いて、カードを一番上か一番下に戻せます。デッキを裏返すと一番下のカードが見えます。「並べ直す」はすべてのカードをリストの順に戻します。"
+
+#: templates/core/methodology.html
+msgid ""
+"The shuffle is random and nothing is stored. Without JavaScript the address "
+"holds the order, so the same link shows the same cards."
+msgstr "シャッフルはランダムで、何も保存されません。JavaScriptなしではアドレスが順番を保つので、同じリンクは同じカードを表示します。"
+
+#: templates/decks/detail.html
+#, python-format
+msgid ""
+"%(count)s card, no commander: the numbers hold under the Commander rules."
+msgid_plural ""
+"%(count)s cards, no commander: the numbers hold under the Commander rules."
+msgstr[0] "%(count)s枚、統率者なし: 数値は統率者戦のルールに基づきます。"
+
+#: templates/simulations/_strategies.html
+#, python-format
+msgid "by turn %(turn)s, +%(extra)s cards"
+msgstr "%(turn)sターン目まで、+%(extra)s枚"
+
+#: templates/core/methodology.html
+msgid ""
+"Beside each card that could go: its role, how many the deck has, and how "
+"many the template has."
+msgstr "抜けそうな各カードの横に: その役割、デッキ内の枚数、テンプレートの枚数。"
+
+#: simulations/cuts.py
+#, python-format
+msgid "%(role)s %(count)s / ~%(high)s"
+msgstr "%(role)s %(count)s / ~%(high)s"
+
+#: templates/decks/detail.html
+msgid "template"
+msgstr "テンプレート"
+
+#: templates/decks/detail.html
+msgid "card without a role"
+msgid_plural "cards without a role"
+msgstr[0] "役割のないカード"
+
+#: templates/decks/_themes.html
+msgid "No known theme; plenty of good decks have none."
+msgstr "既知のテーマはありません。良いデッキの多くにもテーマはありません。"
+
+#: templates/decks/_engines.html
+msgid "No engine: we found no theme."
+msgstr "エンジンなし: テーマが見つかりませんでした。"
+
+#: templates/decks/_card_explorer.html
+msgid "How it is counted"
+msgstr "数え方"
+
+#: templates/decks/_engines.html
+msgid "↻ works again and again."
+msgstr "↻ 何度も働く。"
+
+#: templates/core/methodology.html
+msgid ""
+"Under the engines, each theme piece by piece: the percentage is how likely "
+"you have seen a card of every piece by turn four - a hand of 7, one draw a "
+"turn, no mulligan, calculated from your list."
+msgstr ""
+"エンジンの下に、各テーマをパーツごとに表示: "
+"割合は4ターン目までに各パーツのカードを1枚以上見ている確率です。手札7枚、毎ターン1枚ドロー、マリガンなし、あなたのリストから計算。"
+
+#: looks/colours.py
+msgid "Enter a colour as #rrggbb or rgba(r, g, b, a)."
+msgstr "色は #rrggbb または rgba(r, g, b, a) で入力してください。"
+
+#: looks/images.py
+msgid "The image is larger than 5 MB."
+msgstr "画像が 5 MB を超えています。"
+
+#: looks/images.py
+msgid "The image has more than 25 megapixels."
+msgstr "画像が 2,500 万画素を超えています。"
+
+#: looks/images.py
+msgid "Upload a PNG, JPEG or WebP image."
+msgstr "PNG、JPEG、WebP のいずれかの画像をアップロードしてください。"
+
+msgid "Customisation"
+msgstr "カスタマイズ"
+
+msgid "Your own mat and sleeves."
+msgstr "自分だけのプレイマットとスリーブ。"
+
+msgid "Only you see it."
+msgstr "見えるのはあなただけです。"
+
+msgid "Please check the marked fields."
+msgstr "印の付いた項目を確認してください。"
+
+msgid "Mat"
+msgstr "プレイマット"
+
+msgid "Sleeves"
+msgstr "スリーブ"
+
+msgid "Your own image"
+msgstr "自分の画像"
+
+#, python-format
+msgid "Upload a mat (PNG, JPEG or WebP, up to %(max_mb)s MB)"
+msgstr "プレイマットをアップロード（PNG・JPEG・WebP、%(max_mb)s MB まで）"
+
+#, python-format
+msgid "Upload a sleeve (PNG, JPEG or WebP, up to %(max_mb)s MB)"
+msgstr "スリーブをアップロード（PNG・JPEG・WebP、%(max_mb)s MB まで）"
+
+msgid "Seam"
+msgstr "縁取りステッチ"
+
+msgid "Seam colour"
+msgstr "ステッチの色"
+
+msgid "Inner sleeve"
+msgstr "インナースリーブ"
+
+msgid "Inner sleeve colour"
+msgstr "インナースリーブの色"
+
+msgid "Back to the standard"
+msgstr "標準に戻す"
+
+msgid "Back to the standard look."
+msgstr "標準の見た目に戻しました。"
+
+msgid "Your look is saved."
+msgstr "見た目を保存しました。"
+
+msgid "Choose a colour."
+msgstr "色を選んでください。"
+
+msgid "Choose an image to upload."
+msgstr "アップロードする画像を選んでください。"
+
+msgid "Ink"
+msgstr "インク"
+
+msgid "Felt"
+msgstr "フェルト"
+
+msgid "Blood"
+msgstr "ブラッド"
+
+msgid "Water"
+msgstr "ウォーター"
+
+msgid "Parchment"
+msgstr "羊皮紙"
+
+msgid "Verdigris"
+msgstr "緑青"
+
+msgid "Gold"
+msgstr "ゴールド"
+
+msgid ""
+"Images you upload for your mat and sleeves, stored anew without what a "
+"camera writes into a photo (such as the place and the device)"
+msgstr "プレイマットとスリーブ用にアップロードした画像。カメラが写真に書き込む情報（撮影場所や機種など）を除いて保存し直します"
+
+msgid "To show your deck in your own look, to you only (contract)"
+msgstr "あなたのデッキをあなた自身の見た目で、あなたにだけ表示するため（契約）"
+
+msgid ""
+"Until you change them, go back to the standard look, or delete the account"
+msgstr "変更するか、標準の見た目に戻すか、アカウントを削除するまで"
+
+msgid ""
+"Your own mat and sleeves: pick a template or upload an image (PNG, JPEG or "
+"WebP, up to 5 MB). Add an inner sleeve or a seam in a colour of your choice."
+" Only you see your look; a shared report shows the standard one."
+msgstr ""
+"自分だけのプレイマットとスリーブ：テンプレートを選ぶか、画像をアップロードします（PNG・JPEG・WebP、5 MB "
+"まで）。好きな色のインナースリーブや縁取りステッチも付けられます。見た目はあなたにしか見えず、共有したレポートには標準の見た目が表示されます。"
+
+msgid ""
+"We store an image anew as WebP; what a camera writes into a photo, such as "
+"the place and the device, is not kept. Your images are deleted with your "
+"look or your account."
+msgstr ""
+"画像は WebP "
+"として保存し直します。撮影場所や機種など、カメラが写真に書き込む情報は残りません。画像は見た目またはアカウントの削除とともに削除されます。"
+
+msgid "For all decks"
+msgstr "すべてのデッキに"
+
+msgid "Only for this deck"
+msgstr "このデッキだけに"
+
+msgid "Which decks wear it"
+msgstr "適用するデッキ"
+
+msgid "Every deck of yours wears it."
+msgstr "すべてのデッキに適用されます。"
+
+msgid "A look per deck: Koi and Kraken"
+msgstr "デッキごとの見た目：Koi と Kraken"
+
+msgid "Back to the look of all decks"
+msgstr "全デッキ共通の見た目に戻す"
+
+msgid "This deck wears the look of all decks again."
+msgstr "このデッキは再び全デッキ共通の見た目になりました。"
+
+#, python-format
+msgid ""
+"Your plan keeps %(limit)s look. Let another deck wear the look of all decks "
+"first."
+msgid_plural ""
+"Your plan keeps %(limit)s looks. Let another deck wear the look of all decks"
+" first."
+msgstr[0] "プランで保存できる見た目は %(limit)s 個までです。先に別のデッキを全デッキ共通の見た目に戻してください。"
+
+msgid "Looks for mat and sleeves:"
+msgstr "プレイマットとスリーブの見た目："
+
+#, python-format
+msgid "%(looks)s, one per deck"
+msgstr "%(looks)s 個（デッキごとに1つ）"
+
+msgid "1, for every deck"
+msgstr "1 個（全デッキ共通）"
+
+msgid ""
+"You change the look from a deck's page. On the free plan the change is for "
+"every deck; Koi and Kraken can keep it to that deck, up to ten looks in all."
+msgstr ""
+"見た目はデッキのページから変更します。無料プランでは変更がすべてのデッキに適用されます。Koi と Kraken ではそのデッキだけに適用でき、合計 "
+"10 個まで保存できます。"
+
+#: templates/core/home.html
+msgid "Know your deck like you played it since childhood."
+msgstr "子どもの頃から使ってきたように、デッキを知り尽くそう。"
+
+#: templates/core/home.html
+msgid "A childhood of games, in one evening."
+msgstr "子ども時代ぶんの対戦を、ひと晩で。"
+
+#: decks/graph.py
+msgid "Combo pieces"
+msgstr "コンボパーツ"
+
+#: decks/graph.py
+msgid "Engines and pairs"
+msgstr "エンジンとペア"
+
+#: decks/graph.py
+msgid "Other"
+msgstr "その他"
+
+#: templates/decks/_graph.html
+msgid "What holds the deck together"
+msgstr "デッキをつなぎとめているもの"
+
+#: templates/decks/_graph.html
+msgid ""
+"Each dot is a card, each line two cards that work together. The bigger the "
+"dot, the more it joins."
+msgstr "点はカード、線は一緒に働く2枚のカードです。点が大きいほど、多くのカードとつながっています。"
+
+#: templates/decks/_graph.html
+msgid "Your deck as a network of cards"
+msgstr "カードのネットワークとして見たデッキ"
+
+#: templates/decks/_graph.html
+#, python-format
+msgid "%(name)s: joined to %(lines)s card"
+msgid_plural "%(name)s: joined to %(lines)s cards"
+msgstr[0] "%(name)s：%(lines)s枚のカードとつながっています"
+
+#: templates/decks/_graph.html
+msgid "pair"
+msgstr "ペア"
+
+#: templates/decks/_graph.html
+msgid "engine"
+msgstr "エンジン"
+
+#: templates/decks/_graph.html
+msgid "combo"
+msgstr "コンボ"
+
+#: templates/decks/_graph.html
+msgid "no line yet"
+msgstr "まだ線なし"
+
+#: templates/decks/_graph.html
+msgid "could go"
+msgstr "抜いてもよい"
+
+#: templates/decks/_graph.html
+#, python-format
+msgid "%(count)s loner is a cut candidate:"
+msgid_plural "%(count)s loners are cut candidates:"
+msgstr[0] "孤立したカード%(count)s枚が抜く候補です："
+
+#: templates/decks/_graph.html
+msgid "The same as a list"
+msgstr "同じ内容をリストで"
+
+#: templates/decks/_graph.html
+msgid "No line yet"
+msgstr "まだ線なし"
+
+#: templates/simulations/annotate.html
+msgid "More about this card"
+msgstr "このカードについてもっと"
+
+#: templates/simulations/_insight.html
+msgid "Strong with"
+msgstr "相性が良いもの"
+
+#: templates/simulations/_insight.html
+#, python-format
+msgid "%(count)s in your deck:"
+msgstr "デッキに%(count)s枚:"
+
+#: templates/simulations/_insight.html
+msgid "None in your deck yet."
+msgstr "まだデッキにありません。"
+
+#: templates/simulations/_insight.html
+msgid ""
+"None of the deck's themes needs this card yet, so it has no partner here."
+msgstr "デッキのどのテーマもまだこのカードを必要としていないので、ここに相棒はいません。"
+
+#: templates/simulations/_insight.html
+msgid "all in your deck"
+msgstr "すべてデッキにあり"
+
+#: templates/simulations/_insight.html
+msgid "Missing:"
+msgstr "不足:"
+
+#: templates/simulations/_insight.html
+msgid "Also needs:"
+msgstr "ほかに必要:"
+
+#: templates/simulations/_insight.html
+msgid "More combos with this card on Commander Spellbook"
+msgstr "Commander Spellbookでこのカードのコンボをもっと見る"
+
+#: templates/simulations/_insight.html
+msgid "Commander Spellbook knows no combo with this card."
+msgstr "Commander Spellbookにはこのカードのコンボがありません。"
+
+#: templates/simulations/_insight.html
+#, python-format
+msgid ""
+"Commander Spellbook could not be reached; this is its answer from %(date)s."
+msgstr "Commander Spellbookに接続できませんでした。これは%(date)s時点の回答です。"
+
+#: templates/simulations/_insight.html
+msgid "Commander Spellbook could not be reached. Try again in a few minutes."
+msgstr "Commander Spellbookに接続できませんでした。数分後にもう一度お試しください。"
+
+#: templates/simulations/_insight.html
+msgid "Combos: Commander Spellbook · Card data: Scryfall"
+msgstr "コンボ: Commander Spellbook · カードデータ: Scryfall"
+
+#: templates/simulations/_card_ai.html
+msgid "What else it is good for"
+msgstr "ほかの使いみち"
+
+#: templates/simulations/_card_ai.html
+msgid ""
+"Written by an AI (Mistral) from the card texts alone. An idea, not checked, "
+"unless a combo backs it."
+msgstr "AI（Mistral）がカードの文章だけから書いたものです。コンボの裏付けがない限り、未確認のアイデアです。"
+
+#: templates/simulations/_card_ai.html
+msgid "A combo on Commander Spellbook backs it"
+msgstr "Commander Spellbook のコンボが裏付けています"
+
+#: templates/simulations/_card_ai.html
+msgid "The AI found nothing it could say from the card texts alone."
+msgstr "カードの文章だけでは、AI が言えることは見つかりませんでした。"
+
+#: templates/simulations/_card_ai.html
+msgid "See the plans"
+msgstr "プランを見る"
+
+#: templates/simulations/_card_ai.html
+msgid ""
+"The AI could not be reached. Nothing was counted; try again in a moment."
+msgstr "AI に接続できませんでした。回数には数えていません。少ししてからもう一度お試しください。"
+
+#: templates/simulations/_card_ai.html
+msgid "Ask the AI"
+msgstr "AI に聞く"
+
+#: templates/simulations/_card_ai.html
+msgid "Included in your plan."
+msgstr "プランに含まれています。"
+
+#: templates/simulations/_card_ai.html
+#, python-format
+msgid "%(left)s question left this month."
+msgid_plural "%(left)s questions left this month."
+msgstr[0] "今月はあと %(left)s 回質問できます。"
+
+#: billing/views.py
+msgid "Asking the AI about a card needs an account."
+msgstr "カードについて AI に聞くにはアカウントが必要です。"
+
+#: billing/views.py
+#, python-format
+msgid "You have asked the AI about %(used)s of %(limit)s card this month."
+msgid_plural ""
+"You have asked the AI about %(used)s of %(limit)s cards this month."
+msgstr[0] "今月は %(limit)s 枚中 %(used)s 枚について AI に聞きました。"
+
+#: billing/views.py
+msgid "Card insights"
+msgstr "カードについての AI への質問"
+
+#: templates/simulations/_insight_dialog.html
+msgid "Loading…"
+msgstr "読み込み中…"
+
+#: templates/simulations/_insight_dialog.html
+msgid "This could not be loaded. Try again in a moment."
+msgstr "読み込めませんでした。少ししてからもう一度お試しください。"
+
+#: templates/simulations/_insight_dialog.html
+msgid "Close"
+msgstr "閉じる"
+
+#: templates/playtest/_board.html
+#, python-format
+msgid "More about %(name)s"
+msgstr "%(name)s についてもっと"
+
+#: decks/photos.py
+msgid "A photo may be at most 10 MB."
+msgstr "写真は1枚10 MBまでです。"
+
+#: decks/photos.py
+msgid "Only JPEG, PNG and WebP photos can be read."
+msgstr "読み取れるのはJPEG、PNG、WebPの写真だけです。"
+
+#: decks/photos.py
+msgid "This photo has too many pixels to be a photo of cards."
+msgstr "この写真はカードの写真としては画素数が多すぎます。"
+
+#: decks/photos.py
+msgid "This file is not a photo that can be read."
+msgstr "このファイルは読み取れる写真ではありません。"
+
+msgid "Decks read from photos"
+msgstr "写真から読み取ったデッキ"
+
+msgid "Reading a deck from photos needs an account."
+msgstr "写真からデッキを読み取るにはアカウントが必要です。"
+
+msgid ""
+"The photos could not be read just now. Nothing was counted; try again in a "
+"moment."
+msgstr "今は写真を読み取れませんでした。何もカウントされていません。少ししてからもう一度お試しください。"
+
+msgid ""
+"No card title could be read on these photos. Nothing was counted. Lay the "
+"cards side by side with their titles in the light, and try again."
+msgstr "これらの写真からはカード名を読み取れませんでした。何もカウントされていません。カード名が明るく見えるように並べて、もう一度お試しください。"
+
+msgid "Choose at least one photo."
+msgstr "写真を1枚以上選んでください。"
+
+#, python-format
+msgid "Photo %(number)s: %(reason)s"
+msgstr "写真%(number)s：%(reason)s"
+
+msgid "Keep at least one card to save a deck."
+msgstr "デッキを保存するには、カードを1枚以上残してください。"
+
+msgid "Deck from photos"
+msgstr "写真からのデッキ"
+
+msgid "No list at hand?"
+msgstr "リストが手元にありませんか？"
+
+msgid "Read the deck from photos of your cards"
+msgstr "カードの写真からデッキを読み取る"
+
+msgid "A deck from photos"
+msgstr "写真からデッキを作る"
+
+msgid "Photograph your cards, check what was read, and save the deck."
+msgstr "カードを撮影し、読み取られた内容を確認して、デッキを保存します。"
+
+msgid "Photos of your cards"
+msgstr "カードの写真"
+
+msgid "Drop your photos here"
+msgstr "ここに写真をドロップ"
+
+msgid "Reading the photos…"
+msgstr "写真を読み取っています…"
+
+msgid "Read the photos"
+msgstr "写真を読み取る"
+
+msgid "Photos that read well"
+msgstr "読み取りやすい写真"
+
+msgid ""
+"Nine to twenty cards a photo, side by side or fanned so every title shows."
+msgstr "1枚の写真に9〜20枚。すべてのカード名が見えるように並べるか扇状に広げてください。"
+
+msgid "Good light, no glare on the titles, the phone held straight above."
+msgstr "明るい場所で、カード名に反射がないように、スマートフォンを真上から構えてください。"
+
+msgid ""
+"A card seen twice is counted once; basic lands are counted as often as they "
+"are seen."
+msgstr "2回写ったカードは1枚として数えます。基本土地は写った数だけ数えます。"
+
+msgid "Have a list already? Import it instead."
+msgstr "リストがありますか？それならインポートしてください。"
+
+msgid ""
+"Lay your cards out with their titles showing and take a few photos. The "
+"titles are read, you check the list, and only then is the deck saved."
+msgstr "カード名が見えるように並べて数枚撮影してください。カード名を読み取り、あなたがリストを確認してから、デッキが保存されます。"
+
+msgid "or <span class=\"underline\">click to choose them</span>"
+msgstr "または<span class=\"underline\">クリックして選択</span>"
+
+msgid ""
+"The photos are made small, sent to Mistral AI in the EU to read the titles, "
+"and then dropped: they are never stored. Photograph only cards - no people, "
+"no papers."
+msgstr ""
+"写真は縮小され、カード名を読み取るためにEU内のMistral "
+"AIへ送られ、その後破棄されます。保存されることはありません。撮影するのはカードだけにしてください。人物や書類は写さないでください。"
+
+msgid "Check the cards"
+msgstr "カードを確認"
+
+msgid ""
+"What the photos showed, to keep, change or leave out before the deck is "
+"saved."
+msgstr "写真に写っていたもの。デッキを保存する前に、残す・変える・外すを選びます。"
+
+msgid "Nothing is saved until you press “Save the deck”."
+msgstr "「デッキを保存」を押すまで何も保存されません。"
+
+msgid "Pick the card it is, or keep it as read and fix it later."
+msgstr "正しいカードを選ぶか、読み取ったまま残して後で直してください。"
+
+msgid "Keep as read, fix it later"
+msgstr "読み取ったまま残し、後で直す"
+
+msgid "Not a card – leave it out"
+msgstr "カードではない – 外す"
+
+msgid "Untick a card to leave it out. A card read wrongly: “Not this card”."
+msgstr "外すカードはチェックを外してください。読み間違いは「このカードではない」。"
+
+msgid "Leave it out"
+msgstr "外す"
+
+msgid "Not among them? Leave it out and find the card below."
+msgstr "候補にありませんか？外して、下でカードを探してください。"
+
+msgid "Not this card"
+msgstr "このカードではない"
+
+msgid "Find a card that is missing"
+msgstr "足りないカードを探す"
+
+msgid "Tick the card, then search again or save."
+msgstr "カードにチェックを入れて、もう一度検索するか保存してください。"
+
+msgid "No card by that name."
+msgstr "その名前のカードはありません。"
+
+msgid "Deck name (optional)"
+msgstr "デッキ名（任意）"
+
+msgid "Save the deck"
+msgstr "デッキを保存"
+
+msgid "Start again with other photos"
+msgstr "別の写真でやり直す"
+
+msgid "The commander is chosen on the deck page after saving."
+msgstr "統率者は保存後にデッキページで選びます。"
+
+#, python-format
+msgid "Read as “%(name)s”"
+msgstr "「%(name)s」と読み取り"
+
+#, python-format
+msgid "Read as “%(name)s”. Which card is it?"
+msgstr "「%(name)s」と読み取りました。どのカードですか？"
+
+#, python-format
+msgid "read as “%(name)s”"
+msgstr "「%(name)s」と読み取り"
+
+#, python-format
+msgid "Copies of %(name)s"
+msgstr "%(name)sの枚数"
+
+#, python-format
+msgid "At most %(count)s photo at a time."
+msgid_plural "At most %(count)s photos at a time."
+msgstr[0] "一度に%(count)s枚まで。"
+
+#, python-format
+msgid "Up to %(count)s photo, JPEG, PNG or WebP."
+msgid_plural "Up to %(count)s photos, JPEG, PNG or WebP."
+msgstr[0] "最大%(count)s枚、JPEG・PNG・WebP。"
+
+#, python-format
+msgid "You can read %(left)s more deck from photos this month."
+msgid_plural "You can read %(left)s more decks from photos this month."
+msgstr[0] "今月はあと%(left)s個のデッキを写真から読み取れます。"
+
+#, python-format
+msgid "Read from %(count)s photo."
+msgid_plural "Read from %(count)s photos."
+msgstr[0] "%(count)s枚の写真から読み取りました。"
+
+#, python-format
+msgid ""
+"Photo %(numbers)s could not be read. If cards are missing, find them below "
+"or take that photo again."
+msgid_plural ""
+"Photos %(numbers)s could not be read. If cards are missing, find them below "
+"or take those photos again."
+msgstr[0] "写真%(numbers)sを読み取れませんでした。足りないカードがあれば、下で探すか撮り直してください。"
+
+#, python-format
+msgid "%(count)s title not found"
+msgid_plural "%(count)s titles not found"
+msgstr[0] "見つからなかったカード名：%(count)s件"
+
+#, python-format
+msgid "%(count)s card to save"
+msgid_plural "%(count)s cards to save"
+msgstr[0] "保存するカード：%(count)s枚"
+
+#, python-format
+msgid "You have read %(used)s of %(limit)s deck from photos this month."
+msgid_plural ""
+"You have read %(used)s of %(limit)s decks from photos this month."
+msgstr[0] "今月は写真からデッキを%(limit)s個中%(used)s個読み取りました。"
+
+msgid "Tick the box first: the photos are only sent once you agree."
+msgstr "先にチェックを入れてください。同意するまで写真は送信されません。"
+
+msgid ""
+"Photos of your cards, to read a deck from them; when you agreed to send them"
+msgstr "デッキを読み取るためのカードの写真と、送信に同意した日時"
+
+msgid ""
+"To read the card titles on them (your consent, Art. 6(1)(a), asked once "
+"before the first photos go)"
+msgstr "写真上のカード名を読み取るため（あなたの同意、第6条1項(a)。最初の写真を送る前に一度だけ確認します）"
+
+msgid ""
+"The photos are never kept: made small, read and dropped in the same request."
+" The card names read wait 7 days for you to check them. When you agreed: "
+"until you delete the account"
+msgstr ""
+"写真は一切保存しません。縮小して読み取り、同じリクエスト内で破棄します。読み取ったカード名は確認のため7日間保持します。同意した日時：アカウントを削除するまで"
+
+msgid ""
+"<strong>Mistral AI</strong> (Mistral AI SAS, Paris, France) - writes the "
+"deck summary on the deck page and picks cards for its strategies. Our server"
+" sends Mistral <strong>the deck's card names, their categories and counts, "
+"the commander, the mana curve, its combos, the odds of drawing each "
+"category, worked out from the list, and lists of cards from the card "
+"database that would fit it</strong> - nothing about you: not your email, not"
+" your account, not your deck's name, not your IP address. Mistral processes "
+"it in the EU, keeps each request for up to 30 days to detect abuse, then "
+"deletes it, and does not use it to train its models. You can switch "
+"summaries off under Settings on \"Your plan\", and then nothing is sent. <a "
+"href=\"https://legal.mistral.ai/terms\" class=\"underline hover:text-"
+"ink-700\" rel=\"noopener\">Mistral's terms</a>."
+msgstr ""
+"<strong>Mistral AI</strong>（Mistral AI "
+"SAS、フランス、パリ）：デッキページのデッキの要約を作成し、その戦略に合うカードを選びます。私たちのサーバーは Mistral "
+"に、<strong>デッキのカード名、そのカテゴリーと枚数、統率者、マナカーブ、コンボ、リストから算出した各カテゴリーを引く確率、そしてカードデータベースからデッキに合いそうなカードのリスト</strong>を送信します。あなたに関する情報は何も送りません。メールアドレスも、アカウントも、デッキ名も、IP"
+" アドレスも送りません。Mistral はこれを EU "
+"内で処理し、不正利用の検出のために各リクエストを最長30日間保持した後に削除し、モデルの学習には使用しません。レポートの「要約を非表示」で要約をオフにでき、その場合は何も送信されません。<a"
+" href=\"https://legal.mistral.ai/terms\" class=\"underline hover:text-"
+"ink-700\" rel=\"noopener\">Mistral の利用規約</a>。"
+
+msgid ""
+"I agree that my photos are sent to Mistral AI in the EU to read the card "
+"titles."
+msgstr "カード名を読み取るため、写真を EU 内の Mistral AI に送信することに同意します。"
+
+msgid ""
+"<strong>Mistral AI</strong>, also - when you press \"Ask the AI\" about a "
+"card, our server sends Mistral <strong>the rules text of that card and of at"
+" most eight cards it could work with</strong>, and nothing about you. When "
+"you read a deck from photos, and only after you agree to it, our server "
+"sends Mistral <strong>each photo, made small and stripped of what a camera "
+"writes into it (such as the place and the device)</strong>, to read the card"
+" titles. We keep no photo. Photograph only cards: a person or a paper in the"
+" picture would be sent too. The same terms apply as above."
+msgstr ""
+"<strong>Mistral AI</strong>（続き）：カードで「Ask the AI」を押すと、私たちのサーバーは Mistral "
+"に<strong>そのカードと、組み合わせられる最大8枚のカードのルール文</strong>を送信し、あなたに関する情報は送りません。写真からデッキを読み取るときは、あなたが同意した後にのみ、<strong>縮小し、カメラが書き込む情報（撮影場所や機器など）を取り除いた各写真</strong>を"
+" Mistral "
+"に送信してカード名を読み取ります。写真は一切保存しません。カードだけを撮影してください。写真に写った人物や書類も一緒に送信されてしまいます。上記と同じ条件が適用されます。"
+
+msgid "A deck box with a goldfish sticker"
+msgstr "金魚のステッカーが貼られたデッキケース"
+
+msgid "A pack of sleeves"
+msgstr "スリーブ1パック"
+
+msgid "The shop floor"
+msgstr "店内"
+
+msgid "The door"
+msgstr "ドア"
+
+msgid "Outside it is dark already. Inside, table three is waiting."
+msgstr "外はもう暗くなっています。店内では3番テーブルが待っています。"
+
+msgid ""
+"The street, and the evening coming. You came in for a reason: Wednesday "
+"Commander starts at seven, and your deck is not ready."
+msgstr "通りには夕暮れが迫っています。ここに来たのには理由があります。水曜の統率者戦は7時から。なのに、あなたのデッキはまだ準備ができていません。"
+
+msgid "The wall of boosters"
+msgstr "ブースターの棚"
+
+msgid ""
+"Boosters up to the ceiling, every set of the last years. Not tonight: you "
+"came for sleeves."
+msgstr "天井までブースターが積まれています。ここ数年のセットが全部そろっています。でも今夜は違います。スリーブを買いに来たのです。"
+
+msgid "The notice board"
+msgstr "掲示板"
+
+msgid ""
+"“Wednesday Commander, 7 pm. Bring a deck, bring snacks, bring a friend.” "
+"Below it, someone looking for a fourth player since March."
+msgstr ""
+"「水曜統率者戦、19時から。デッキとお菓子と友達を連れてきてください。」その下には、3月からずっと4人目のプレイヤーを探している貼り紙があります。"
+
+msgid "The glass case of singles"
+msgstr "シングルカードのショーケース"
+
+msgid ""
+"Singles under glass, sorted by colour. Your deck needs nothing from here "
+"tonight, which is a first."
+msgstr "ガラスの下に、色ごとに並んだシングルカード。今夜はあなたのデッキに必要なものがここにありません。初めてのことです。"
+
+msgid "The shopkeeper at the counter"
+msgstr "カウンターの店主"
+
+msgid ""
+"“That's Sam's deck box! He has been looking for it all week. Here - the last"
+" pack of sleeves, from the back. On the house.”"
+msgstr "「それはサムのデッキケースです！一週間ずっと探していたんです。どうぞ、奥にあった最後のスリーブです。お代は結構です。」"
+
+msgid "“Table three is free. Have a good game.”"
+msgstr "「3番テーブルが空いています。楽しんでくださいね。」"
+
+msgid ""
+"“Evening! Sleeves? The shelf is empty, sorry. I might have a pack in the "
+"back… Oh, and if you see a deck box lying about at the tables: someone is "
+"missing one.”"
+msgstr ""
+"「いらっしゃいませ！スリーブですか？棚は空っぽで、すみません。奥にひとつ残っているかも…。あ、テーブルのあたりでデッキケースを見かけたら教えてください。なくした人がいるんです。」"
+
+msgid "The play tables"
+msgstr "プレイテーブル"
+
+msgid ""
+"You sit down at table three, sleeve the deck and shuffle. It plays well - as"
+" far as anyone can tell before playing it."
+msgstr "3番テーブルに座り、デッキにスリーブをつけてシャッフルします。よく回りそうです。実際に遊ぶ前にわかる範囲では、ですが。"
+
+msgid ""
+"Under a chair: a deck box with a goldfish sticker on it. You pick it up."
+msgstr "椅子の下に、金魚のステッカーが貼られたデッキケースがあります。拾い上げました。"
+
+msgid "Table three. Your deck, sleeved, shuffled."
+msgstr "3番テーブル。スリーブをつけてシャッフルしたあなたのデッキがあります。"
+
+msgid ""
+"The tables fill up at seven. Table three is free, but not with a deck in "
+"bare cards."
+msgstr "7時になるとテーブルは埋まります。3番テーブルは空いていますが、スリーブなしのデッキでは座れません。"
+
+msgid "A door has opened behind the flask. Go in?"
+msgstr "フラスコの後ろに扉が開きました。入ってみますか？"
+
+msgid "A small game in a card shop, an evening before Wednesday Commander."
+msgstr "水曜統率者戦の前の夕方、カードショップでの小さなゲームです。"
+
+msgid "A card shop, made up. Wednesday, a quarter to seven."
+msgstr "架空のカードショップ。水曜日、6時45分。"
+
+msgid "The shop needs JavaScript to be played."
+msgstr "このゲームを遊ぶには JavaScript が必要です。"
+
+msgid ""
+"You step in from the street. It smells of cardboard and coffee. Look around:"
+" everything here can be looked at or used."
+msgstr "通りから店に入ります。段ボールとコーヒーの匂いがします。見回してみてください。ここにあるものは何でも調べたり使ったりできます。"
+
+msgid "Look at"
+msgstr "調べる"
+
+msgid "You carry"
+msgstr "持ち物"
+
+msgid "Your deck, in bare cards."
+msgstr "スリーブなしのデッキ。"
+
+msgid "The end - for tonight."
+msgstr "今夜はここまで。"
+
+msgid "Goldfish your own deck"
+msgstr "自分のデッキを一人回しする"
+
+msgid "Play again"
+msgstr "もう一度遊ぶ"
+
+msgid ""
+"The photos are larger than 30 MB together. Send fewer at a time, or smaller "
+"ones."
+msgstr "写真の合計が30MBを超えています。一度に送る枚数を減らすか、小さい写真にしてください。"
+
+#: templates/core/privacy.html
+msgid ""
+"<strong>Mistral AI</strong> (Mistral AI SAS, Paris, France) - writes the "
+"deck summary on the deck page and picks cards for its strategies. Our server"
+" sends Mistral <strong>the deck's card names, their categories and counts, "
+"the commander, the mana curve, its combos, the odds of drawing each "
+"category, worked out from the list, and lists of cards from the card "
+"database that would fit it</strong> - nothing about you: not your email, not"
+" your account, not your deck's name, not your IP address. Mistral processes "
+"it in the EU, keeps nothing once the answer is written (zero data "
+"retention), and does not use it to train its models. You can switch "
+"summaries off under Settings on \"Your plan\", and then nothing is sent. <a "
+"href=\"https://legal.mistral.ai/terms\" class=\"underline hover:text-"
+"ink-700\" rel=\"noopener\">Mistral's terms</a>."
+msgstr ""
+"<strong>Mistral AI</strong>（Mistral AI "
+"SAS、フランス、パリ）：デッキページのデッキの要約を作成し、その戦略に合うカードを選びます。私たちのサーバーは Mistral "
+"に、<strong>デッキのカード名、そのカテゴリーと枚数、統率者、マナカーブ、コンボ、リストから算出した各カテゴリーを引く確率、そしてカードデータベースからデッキに合いそうなカードのリスト</strong>を送信します。あなたに関する情報は何も送りません。メールアドレスも、アカウントも、デッキ名も、IP"
+" アドレスも送りません。Mistral はこれを EU "
+"内で処理し、回答の生成後は何も保存せず（ゼロデータ保持）、モデルの学習にも使用しません。レポートの「要約を非表示」で要約をオフにでき、その場合は何も送信されません。<a"
+" href=\"https://legal.mistral.ai/terms\" class=\"underline hover:text-"
+"ink-700\" rel=\"noopener\">Mistral の利用規約</a>。"
+
+#: templates/decks/photos_check.html
+#, python-format
+msgid ""
+"Photo %(numbers)s could not be read in full. If cards are missing, find them"
+" below or take that photo again."
+msgid_plural ""
+"Photos %(numbers)s could not be read in full. If cards are missing, find "
+"them below or take those photos again."
+msgstr[0] "写真%(numbers)sを一部読み取れませんでした。足りないカードがあれば、下で探すか撮り直してください。"
+
+#: templates/decks/photos_check.html
+#, python-format
+msgid "%(count)s of %(size)s card to save"
+msgid_plural "%(count)s of %(size)s cards to save"
+msgstr[0] "保存するカード：%(count)s／%(size)s枚"
+
+#: templates/decks/photos_check.html
+#, python-format
+msgid ""
+"The basic lands are estimated to make %(size)s cards. Please check their "
+"number."
+msgstr "基本土地は合計%(size)s枚になるよう推定しています。枚数を確認してください。"
+
+#: templates/decks/photos.html
+msgid "Reading the photos"
+msgstr "写真を読み取り中"
+
+#: templates/decks/photos.html
+msgid "Cutting the photos into tiles…"
+msgstr "写真をタイルに分割中…"
+
+#: templates/decks/photos.html
+msgid "Reading the titles…"
+msgstr "カード名を読み取り中…"
+
+#: templates/decks/photos.html
+msgid "Squinting at the small print…"
+msgstr "小さな文字に目を凝らしています…"
+
+#: templates/decks/photos.html
+msgid "Looking past the glare…"
+msgstr "反射の向こうを見ています…"
+
+#: templates/decks/photos.html
+msgid "Telling one Swamp from the next. They all look alike."
+msgstr "沼を一枚ずつ見分けています。どれも同じに見えます。"
+
+#: templates/decks/photos.html
+msgid "A card seen twice is still one card."
+msgstr "二度見えたカードも一枚は一枚です。"
+
+#: templates/decks/photos.html
+msgid "Skipping the type lines. Nobody plays “Basic Land”."
+msgstr "タイプ行は飛ばします。「基本土地」というカードはありません。"
+
+#: templates/decks/photos.html
+msgid "Looking up every name in the card list…"
+msgstr "名前をひとつずつカードリストで照合中…"
+
+#: templates/decks/photos.html
+msgid "Counting the basic lands…"
+msgstr "基本土地を数えています…"
+
+#: templates/decks/photos.html
+msgid "Almost a deck…"
+msgstr "もうすぐデッキです…"
+
+#: decks/photo_views.py
+msgid ""
+"These photos show too many cards at once to read their titles. Nothing was "
+"counted. Take fewer cards per photo, close enough that every title is sharp,"
+" and try again."
+msgstr ""
+"写真に一度に写っているカードが多すぎて、カード名を読み取れません。何もカウントしていません。1枚の写真に写すカードを減らし、カード名がはっきり読めるくらい近づいて、もう一度お試しください。"
+
+#: templates/decks/photos_check.html
+#, python-format
+msgid ""
+"Photo %(numbers)s shows too many cards to read their titles, so its cards "
+"were left out. Take it again with fewer cards per photo."
+msgid_plural ""
+"Photos %(numbers)s show too many cards to read their titles, so their cards "
+"were left out. Take them again with fewer cards per photo."
+msgstr[0] ""
+"写真%(numbers)sはカードが多すぎてカード名を読み取れないため、そのカードは除外しました。1枚の写真に写すカードを減らして撮り直してください。"
+
+#: templates/decks/photos_check.html
+#, python-format
+msgid "%(count)s sure"
+msgid_plural "%(count)s sure"
+msgstr[0] "確実 %(count)s枚"
+
+#: templates/decks/photos_check.html
+#, python-format
+msgid "%(count)s likely"
+msgid_plural "%(count)s likely"
+msgstr[0] "ほぼ確実 %(count)s枚"
+
+#: templates/decks/photos_check.html
+#, python-format
+msgid "%(count)s to check, at the bottom"
+msgid_plural "%(count)s to check, at the bottom"
+msgstr[0] "要確認 %(count)s枚(いちばん下)"
+
+#: templates/decks/_photo_confidence.html
+msgid "sure:"
+msgstr "確実:"
+
+#: templates/decks/_photo_confidence.html
+msgid "likely:"
+msgstr "ほぼ確実:"
+
+#: templates/decks/_photo_confidence.html
+msgid "to check:"
+msgstr "要確認:"
+
+#: templates/decks/_photo_printing.html
+#, python-format
+msgid "Which printing of %(name)s is yours?"
+msgstr "あなたの%(name)sはどの版ですか?"
+
+#: templates/decks/_photo_printing.html
+msgid "The printings could not be fetched just now. Try again in a minute."
+msgstr "今は版を取得できませんでした。1分後にもう一度お試しください。"
+
+#: templates/decks/_photo_printing.html
+msgid "No particular printing"
+msgstr "版を指定しない"
+
+#: templates/decks/_photo_printing.html
+msgid "Take this printing"
+msgstr "この版にする"
+
+#: templates/decks/_photo_printing.html
+#, python-format
+msgid "The %(shown)s newest of %(total)s printings."
+msgstr "全%(total)s版のうち新しい%(shown)s版。"
+
+#: templates/decks/_photo_printing.html
+msgid "Other printing"
+msgstr "別の版"
+
+#: templates/decks/_photo_printing.html
+msgid "Choose printing"
+msgstr "版を選ぶ"
+
+#: templates/decks/_photo_printing.html
+msgid "Set"
+msgstr "セット"
+
+#: templates/decks/_photo_printing.html
+msgid "Newest printings"
+msgstr "最新の版"
+
+#: templates/decks/_photo_printing.html
+#, python-format
+msgid ""
+"The %(shown)s newest of %(total)s printings. An older one: pick its set "
+"above."
+msgstr "全%(total)s版のうち新しい%(shown)s版。古い版は上でセットを選んでください。"

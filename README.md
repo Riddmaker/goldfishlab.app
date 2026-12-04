@@ -1,8 +1,8 @@
 # Goldfish Lab
 
-**It actually plays your deck.**
+**Know your deck like you played it since childhood.**
 
-Most Magic deck tools look at your list and guess. Goldfish Lab shuffles it, keeps or mulligans a
+It actually plays your deck: most Magic deck tools look at your list and guess. Goldfish Lab shuffles it, keeps or mulligans a
 real opening hand, plays land drops, casts spells in a sensible order and does it again thousands
 of times — then reports what actually happened.
 
@@ -310,6 +310,16 @@ URL.
 stripe listen --forward-to localhost:8000/billing/webhook/
 ```
 
+Before taking the first real payment, check the setup against Stripe, read-only:
+
+```bash
+# One line per finding (OK / WARN / FAIL): the key's mode (never the key), each paid
+# plan's prices (amount, interval, currency options, tax code on the product) and the
+# webhook endpoint for SITE_URL with the six events billing/services.py handles.
+# Exits non-zero when anything would make a payment go wrong.
+python manage.py stripe_check
+```
+
 ## The account mails
 
 ```bash
@@ -568,8 +578,9 @@ makes "all the old tests still pass" mean anything.
 ```
 
 Before a launch or a post that could bring a crowd, play one against the local stack (gunicorn
-with two workers, a short worker at concurrency 1, a long one at 2): it counts the runs that
-finished, the guests turned away and how long both took. Never against production.
+with two workers of four threads each, a short worker at concurrency 1, a long one at 2): it
+counts the runs that finished, the guests turned away and how long both took. Never against
+production.
 
 ```bash
 .venv/Scripts/python scripts/loadtest.py --guests 40 --spread 10

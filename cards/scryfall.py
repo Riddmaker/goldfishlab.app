@@ -28,6 +28,7 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
+import uuid
 from collections.abc import Iterator
 from dataclasses import dataclass
 from datetime import datetime
@@ -39,6 +40,9 @@ from django.utils.dateparse import parse_datetime
 BULK_ENDPOINT = "https://api.scryfall.com/bulk-data"
 SETS_ENDPOINT = "https://api.scryfall.com/sets"
 COLLECTION_ENDPOINT = "https://api.scryfall.com/cards/collection"
+SEARCH_ENDPOINT = "https://api.scryfall.com/cards/search"
+#: Pages of a card's printings asked at most: 1400, past the 950 of a basic.
+PRINTS_PAGES = 8
 
 # `/cards/collection` takes at most this many identifiers per request, and is
 # one of the endpoints Scryfall asks to be called more slowly than the rest.
@@ -199,6 +203,32 @@ def collection(identifiers: list[dict], *, timeout: int = 10) -> list[dict]:
             payload = json.load(response)
         cards.extend(card for card in payload.get("data") or [] if isinstance(card, dict))
     return cards
+
+
+def prints(oracle_id: uuid.UUID, *, timeout: int = 10) -> tuple[list[dict], int]:
+    """Every printing of one card, newest first, and how many Scryfall says
+    there are: its search, page by page (175 each, at most `PRINTS_PAGES`),
+    half a second apart - search allows two requests a second.
+
+    For the photo import's "Choose printing" (B-24): asked when the person
+    asks, never the catalogue. The query is built from the card's UUID only,
+    so nothing a person typed reaches Scryfall; a next page is followed only
+    if it is Scryfall's search again.
+    """
+    query = urllib.parse.urlencode({"q": f"oracleid:{uuid.UUID(str(oracle_id))}",
+                                    "unique": "prints", "order": "released", "dir": "desc"})
+    url, cards, total = f"{SEARCH_ENDPOINT}?{query}", [], 0
+    for page in range(PRINTS_PAGES):
+        if page:
+            time.sleep(COLLECTION_INTERVAL)
+        with _open(url, accept="application/json", timeout=timeout, retries=2) as response:
+            payload = json.load(response)
+        cards += [card for card in payload.get("data") or [] if isinstance(card, dict)]
+        total = payload.get("total_cards") if isinstance(payload.get("total_cards"), int) else 0
+        url = str(payload.get("next_page") or "")
+        if not payload.get("has_more") or not url.startswith(f"{SEARCH_ENDPOINT}?"):
+            break
+    return cards, max(total, len(cards))
 
 
 def stream_jsonl(source: str | Path, *, timeout: int = 300) -> Iterator[dict]:

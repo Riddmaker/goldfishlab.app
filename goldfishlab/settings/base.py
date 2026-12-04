@@ -61,6 +61,7 @@ INSTALLED_APPS = [
     "sharing",
     "metrics",
     "datapages",
+    "looks",
     "changelog",
     "news",
 ]
@@ -139,6 +140,15 @@ SCRYFALL_USER_AGENT = env(
     "SCRYFALL_USER_AGENT", default="GoldfishLab/0.1 (+https://goldfishlab.app)"
 )
 
+# --- Looks (B-10) ------------------------------------------------------------
+# People's mats and sleeves. In production a Shared Storage node mounted
+# into the web node (infra/custom-images.jps); locally a gitignored folder.
+# Never under static/ and never served by URL: looks.views.image hands a file
+# to its owner.
+CUSTOM_IMAGES_DIR = Path(
+    env("CUSTOM_IMAGES_DIR", default=str(BASE_DIR / ".data" / "custom-images"))
+)
+
 # --- MTGJSON (P11) ----------------------------------------------------------
 # Where the precon decklists come from (datapages.mtgjson). Sent the same
 # User-Agent as Scryfall. A setting only so a mirror can stand in.
@@ -184,6 +194,13 @@ MISTRAL_API_KEY = env("MISTRAL_API_KEY", default="")
 # sends none and leaves the model's default.
 MISTRAL_MODEL = env("MISTRAL_MODEL", default="mistral-large-4-0")
 MISTRAL_REASONING_EFFORT = env("MISTRAL_REASONING_EFFORT", default="none")
+# B-22: the AI line of "More about this card" runs while a person waits, so a
+# small, quick model (simulations.card_ai).
+MISTRAL_INSIGHT_MODEL = env("MISTRAL_INSIGHT_MODEL", default="mistral-medium-latest")
+# B-14: every Mistral call goes to the EU endpoint (processed in EU/EFTA, +10 %),
+# and a deck from photos is read by a model that takes images.
+MISTRAL_BASE_URL = env("MISTRAL_BASE_URL", default="https://api.eu.mistral.ai")
+MISTRAL_PHOTO_MODEL = env("MISTRAL_PHOTO_MODEL", default="mistral-medium-latest")
 # Load protection (P1): at most this many summaries are started a day,
 # Europe/Zurich, and guests take at most GUEST_SUMMARIES_PER_DAY of them, so
 # a crowd of visitors never spends the members' share. A day's ceiling is the
@@ -259,6 +276,10 @@ if SITE_URL and (_site.scheme not in ("http", "https") or not _site.netloc
 # and on in production, so a development .env naming the real site never
 # sends localhost there.
 SITE_URL_REDIRECT = env.bool("SITE_URL_REDIRECT", default=False)
+
+# The card shop (B-16) is still being built: until this is true, only staff
+# find its door and its page; everybody else gets a 404.
+SHOP_OPEN = env.bool("SHOP_OPEN", default=False)
 
 AUTH_USER_MODEL = "accounts.User"
 

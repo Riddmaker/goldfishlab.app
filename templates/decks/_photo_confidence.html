@@ -1,0 +1,14 @@
+{% comment %}
+  How sure the photo reading of one card is (decks.photos.Row.confidence): a
+  sign for the eye, its word for a screen reader; "to check" also in words,
+  as it asks for something. Expects `level`.
+{% endcomment %}
+{% load i18n %}{% spaceless %}
+{% if level == "sure" %}
+  <span class="text-verdigris-800" aria-hidden="true">✓</span><span class="sr-only">{% translate "sure:" %}</span>
+{% elif level == "likely" %}
+  <span class="text-ink-700" aria-hidden="true">≈</span><span class="sr-only">{% translate "likely:" %}</span>
+{% else %}
+  <span class="text-blood-700" aria-hidden="true">?</span><span class="sr-only">{% translate "to check:" %}</span>
+{% endif %}
+{% endspaceless %}

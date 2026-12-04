@@ -8,9 +8,9 @@ pytest-django==4.14.0
 # Spreads the suite over the cores (`pytest -n auto`); each worker gets its own
 # test database and Redis cache database (goldfishlab/settings/test.py).
 pytest-xdist==3.8.0
-ruff==0.17.4
-djlint==1.49.10
-playwright==1.64.1
+ruff==0.17.6
+djlint==1.54.0
+playwright==1.65.2
 # scipy is used ONLY by tests/test_statistics.py (hypergeometric validation).
 # It must never enter the production image: ~90 MB on a 128 MiB cloudlet.
 scipy==1.18.1
@@ -19,7 +19,7 @@ scipy==1.18.1
 pip-audit==2.10.1
 # Reads the GitHub workflow and issue-form YAML in tests/test_open_source.py.
 # djlint already pulls it in; pinned here so the tests do not hang on that.
-pyyaml==6.0.3
+pyyaml==6.0.4
 # Compiles the translation catalogues (scripts/compilemessages.py, phase 12):
 # Django's compilemessages needs GNU msgfmt, which Windows and the image lack.
 polib==1.2.0

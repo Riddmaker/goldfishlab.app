@@ -31,6 +31,8 @@ from decks import services as deck_services
 from decks.themes import deck_themes, theme_cards
 
 FIXTURES = Path(__file__).resolve().parent / "fixtures"
+#: A creature token maker as the catalogue tags it: the tag and its parent.
+TOKENS = ["repeatable-creature-tokens", "repeatable-token-generator"]
 
 
 def _card(name, *, tags=(), direct=(), mechanics=(), type_line="Creature — Human",
@@ -53,7 +55,7 @@ def _found(cards, key):
 def test_a_full_theme_is_strong():
     cards = (_many("Payoff", 6, direct=["death-trigger"])
              + _many("Outlet", 3, tags=["repeatable-sacrifice-outlet"])
-             + _many("Fodder", 6, tags=["repeatable-token-generator"]))
+             + _many("Fodder", 6, tags=TOKENS))
 
     found = _found(cards, "aristocrats")
 
@@ -66,14 +68,14 @@ def test_a_full_theme_is_strong():
 def test_too_few_core_cards_are_no_theme():
     cards = (_many("Payoff", themes.CORE_MIN - 1, direct=["death-trigger"])
              + _many("Outlet", 9, tags=["repeatable-sacrifice-outlet"])
-             + _many("Fodder", 9, tags=["repeatable-token-generator"]))
+             + _many("Fodder", 9, tags=TOKENS))
 
     assert _found(cards, "aristocrats") is None
 
 
 def test_an_empty_piece_makes_a_hint_at_most():
     cards = (_many("Payoff", 6, direct=["death-trigger"])
-             + _many("Fodder", 6, tags=["repeatable-token-generator"]))
+             + _many("Fodder", 6, tags=TOKENS))
 
     assert _found(cards, "aristocrats").level == HINT
 
@@ -244,7 +246,8 @@ def test_every_theme_has_words_and_a_core():
     for theme in themes.THEMES:
         assert theme.label and theme.info
         assert theme.core is theme.pieces[0]
-        assert all(piece.need > 0 for piece in theme.pieces)
+        assert all(piece.need > 0 for piece in theme.counted)
+        assert all(piece.need == 0 for piece in theme.pieces if piece.optional)
     assert len(themes.THEMES) + 1 >= 12
 
 
@@ -265,3 +268,26 @@ def test_a_deck_reads_its_tags_and_commander_in_two_queries(catalogue):
     assert any(card.tags for card in cards)
     assert all(card.direct <= card.tags for card in cards)
     assert deck_themes(deck) == detect(cards)
+
+
+# --- 6. what a card reaches (B-25) --------------------------------------------------------
+
+
+def test_voltron_protection_is_protection_for_a_creature():
+    walker = _card("Walker Guard", tags=["protection", "protects-planeswalker"])
+    shield = _card("Shield", tags=["protection", "protects-creature"])
+    protect = themes.BY_KEY["voltron"].piece("protect")
+
+    assert not protect.holds(walker)
+    assert protect.holds(shield)
+
+
+def test_a_historic_payoff_is_no_enchantment_payoff():
+    # `synergy-saga` rolls up `synergy-historic`: legends and artifacts.
+    historic = _card("Historic", tags=["synergy-saga", "synergy-historic"],
+                     direct=["synergy-historic"])
+    saga = _card("Saga Payoff", direct=["synergy-saga"])
+    payoff = themes.BY_KEY["enchantments"].piece("payoff")
+
+    assert not payoff.holds(historic)
+    assert payoff.holds(saga)

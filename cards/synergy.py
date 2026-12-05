@@ -246,7 +246,7 @@ def engines(found, cards, sizes: dict[str, int], total: int) -> list[Engine]:
         if theme is None:
             continue
         steps, parts, missing, taken = [], [], [], set()
-        for piece in theme.flow:
+        for piece in (piece for piece in theme.flow if not piece.optional):
             options = [card for card in _holders(piece, cards) if card.name not in taken]
             if not options:
                 missing.append(piece.label)
@@ -291,5 +291,6 @@ def rebuild(kind: str, theme_key: str, parts, names: dict[str, str]) -> Pair | E
     return Engine(theme.key, theme.label, "",
                   tuple((names.get(oracle_id, unknown), theme.piece(piece).does)
                         for oracle_id, piece in parts),
-                  tuple(piece.label for piece in theme.flow if piece.key not in held),
+                  tuple(piece.label for piece in theme.flow
+                        if piece.key not in held and not piece.optional),
                   (), parts)

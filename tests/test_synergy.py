@@ -12,6 +12,9 @@ What matters:
 4. **The precons' engines are the ones a player would name.**
 5. **The page**: "Combos & engines" holds the combos, the engines and the
    pairs, escaped, with the same queries whatever the deck's size.
+6. **What a card reaches** (B-25): removal that kills feeds a reanimator
+   of every graveyard, a line only, never the theme's level or engine;
+   tokens that are no creatures are no fodder, but a doubler doubles them.
 """
 
 from collections import Counter
@@ -29,7 +32,7 @@ from decks import services as deck_services
 from decks import themes as deck_themes
 from decks.themes import PAIRS_MAX, PAIRS_SHOWN, Reading, deck_reading
 from tests.test_deck_page import _theme
-from tests.test_themes import FIXTURES, _fixture_deck, fixture_cards  # noqa: F401
+from tests.test_themes import FIXTURES, TOKENS, _fixture_deck, fixture_cards  # noqa: F401
 
 SIZES = {"repeatable-sacrifice-outlet": 900, "free-sacrifice-outlet": 190}
 TOTAL = 30000
@@ -48,7 +51,7 @@ def _many(prefix, count, **kwargs):
 def _aristocrats(payoffs=6, outlets=3, fodder=6, **outlet):
     return (_many("Payoff", payoffs, direct=["death-trigger"])
             + _many("Outlet", outlets, tags=["repeatable-sacrifice-outlet"], **outlet)
-            + _many("Fodder", fodder, tags=["repeatable-token-generator"]))
+            + _many("Fodder", fodder, tags=TOKENS))
 
 
 def _read(cards):
@@ -71,7 +74,8 @@ def test_an_outlet_and_a_payoff_pair():
 def test_each_pair_of_cards_is_listed_once():
     # A card in two pieces (outlet and fodder) pairs with each payoff by
     # both rules; the stronger of the two stays.
-    both = _card("Both", tags=["repeatable-sacrifice-outlet", "repeatable-token-generator"])
+    both = _card("Both", tags=["repeatable-sacrifice-outlet", "repeatable-creature-tokens",
+                               "repeatable-token-generator"])
     cards = _aristocrats(outlets=2) + [both]
 
     pairs = synergy.pairs(detect(cards), cards, SIZES, TOTAL)
@@ -142,7 +146,7 @@ def test_the_score_is_the_product_of_its_terms():
 
 
 def test_a_stronger_rule_scores_higher():
-    sizes = {"repeatable-sacrifice-outlet": 900, "repeatable-token-generator": 900}
+    sizes = {"repeatable-sacrifice-outlet": 900, "repeatable-creature-tokens": 900}
     cards = _aristocrats(payoffs=4, outlets=1, fodder=1)
     found = detect(cards)
 
@@ -358,3 +362,82 @@ def test_the_tag_sizes_count_cards_of_the_catalogue(catalogue):
     assert total > 0
     assert set(sizes) <= themes.SLUGS
     assert all(0 < size <= total for size in sizes.values())
+
+
+# --- 6. what a card reaches (B-25) --------------------------------------------------------
+# Owner's test 2026-12-05: removal drew no line to a reanimator of every
+# graveyard. Each rule here is a kind of card, never a named one.
+
+KILLS = ["removal-creature", "removal-destroy"]
+EXILES = ["removal-creature", "removal-exile"]
+FROM_ANY = ["reanimate", "reanimate-creature", "reanimate-from-any"]
+
+
+def _reanimator(*extra):
+    return (_many("Reanimate", 6, tags=["reanimate", "reanimate-creature"])
+            + _many("Fill", 5, tags=["mill-self"]) + list(extra))
+
+
+def _linked(cards, a, b):
+    return any({pair.first, pair.second} == {a, b} for pair in _read(cards)[1])
+
+
+def test_removal_that_kills_feeds_a_reanimator_of_every_graveyard():
+    cards = _reanimator(_card("Thief", tags=FROM_ANY), _card("Kill", tags=KILLS))
+
+    assert _linked(cards, "Kill", "Thief")
+    pair = next(pair for pair in _read(cards)[1] if {pair.first, pair.second} == {"Kill", "Thief"})
+    assert (pair.first, pair.second) == ("Kill", "Thief")
+
+
+def test_a_wipe_that_destroys_feeds_it_too():
+    wipe = _card("Wipe", type_line="Sorcery", tags=["sweeper", "removal-destroy"])
+
+    assert _linked(_reanimator(_card("Thief", tags=FROM_ANY), wipe), "Wipe", "Thief")
+
+
+def test_removal_that_exiles_or_a_reanimator_of_your_own_graveyard_draws_no_such_line():
+    exile = _reanimator(_card("Thief", tags=FROM_ANY), _card("Exile", tags=EXILES))
+    own = _reanimator(_card("Kill", tags=KILLS))
+
+    assert not _linked(exile, "Exile", "Thief")
+    assert not any("Kill" in (pair.first, pair.second) for pair in _read(own)[1])
+
+
+def test_the_theft_theme_draws_the_same_line():
+    thieves = _many("Thief", 8, tags=["theft", "theft-creature"])
+    outlets = _many("Outlet", 2, tags=["sacrifice-outlet"])
+    cards = thieves + outlets + [_card("Grave", tags=["theft", *FROM_ANY]),
+                                 _card("Kill", tags=KILLS)]
+
+    assert "theft" in {found.theme for found in detect(cards)}
+    assert _linked(cards, "Kill", "Grave")
+
+
+def test_optional_pieces_change_no_level_part_or_engine():
+    plain = _reanimator(_card("Thief", tags=FROM_ANY))
+    armed = plain + _many("Kill", 10, tags=KILLS, repeats=True)
+
+    before, after = detect(plain)[0], detect(armed)[0]
+    assert (after.fill, after.level, after.parts) == (before.fill, before.level, before.parts)
+    assert {key for engine in _read(armed)[2] for _id, key in engine.parts} <= {"fill", "reanimate"}
+
+
+def test_tokens_that_are_no_creatures_are_neither_fodder_nor_a_token_maker():
+    clues = _card("Clues", tags=["repeatable-clues", "repeatable-token-generator"])
+    aristocrats = _aristocrats() + [clues]
+    tokens = (_many("Maker", 10, tags=TOKENS)
+              + _many("Anthem", 5, tags=["anthem"]) + [clues])
+
+    assert not any("Clues" in (pair.first, pair.second) for pair in _read(aristocrats)[1])
+    assert not any("Clues" in (pair.first, pair.second) for pair in _read(tokens)[1])
+
+
+def test_a_token_doubler_still_doubles_every_token():
+    clues = _card("Clues", tags=["repeatable-clues", "repeatable-token-generator"])
+    doubler = _card("Doubler", tags=["token-doubler"])
+    cards = (_many("Maker", 10, tags=TOKENS)
+             + _many("Anthem", 5, tags=["anthem"]) + [clues, doubler])
+
+    assert _linked(cards, "Clues", "Doubler")
+    assert _linked(cards, "Maker 0", "Doubler")

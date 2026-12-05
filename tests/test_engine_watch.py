@@ -73,7 +73,8 @@ def test_a_run_that_watched_only_engines_has_no_answer_about_wins():
 def aristocrats(monkeypatch):
     """A deck with one complete aristocrats engine, its reading patched in."""
     cards = _aristocrats(repeats=True) + [
-        _card("Big Spell", type_line="Sorcery", tags=["repeatable-token-generator"])]
+        _card("Big Spell", type_line="Sorcery",
+              tags=["repeatable-creature-tokens", "repeatable-token-generator"])]
     engines = _read(cards)[2]
 
     def show(*shown):

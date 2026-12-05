@@ -16239,3 +16239,29 @@ msgid ""
 "The %(shown)s newest of %(total)s printings. An older one: pick its set "
 "above."
 msgstr "全%(total)s版のうち新しい%(shown)s版。古い版は上でセットを選んでください。"
+
+#: cards/themes.py
+msgid "Puts opponents' creatures into the graveyard"
+msgstr "対戦相手のクリーチャーを墓地に送る"
+
+#: cards/themes.py
+#, python-format
+msgid "%(card)s puts their creatures into the graveyard"
+msgstr "%(card)sが相手のクリーチャーを墓地に送り"
+
+#: cards/themes.py
+msgid "Brings back creatures from any graveyard"
+msgstr "どの墓地からでもクリーチャーを戻す"
+
+#: cards/themes.py
+#, python-format
+msgid "%(card)s brings them back for you"
+msgstr "%(card)sがそれらをあなたの側に戻し"
+
+#: cards/themes.py
+msgid "Makes other tokens again and again"
+msgstr "他のトークンを繰り返し生成"
+
+#: cards/themes.py
+msgid "Doubles tokens"
+msgstr "トークンを倍にする"

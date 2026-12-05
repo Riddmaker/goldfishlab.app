@@ -18511,3 +18511,29 @@ msgid ""
 msgstr ""
 "Die %(shown)s neuesten von %(total)s Drucken. Ein älterer: oben sein Set "
 "wählen."
+
+#: cards/themes.py
+msgid "Puts opponents' creatures into the graveyard"
+msgstr "Schickt gegnerische Kreaturen auf den Friedhof"
+
+#: cards/themes.py
+#, python-format
+msgid "%(card)s puts their creatures into the graveyard"
+msgstr "%(card)s schickt ihre Kreaturen auf den Friedhof"
+
+#: cards/themes.py
+msgid "Brings back creatures from any graveyard"
+msgstr "Holt Kreaturen aus jedem Friedhof zurück"
+
+#: cards/themes.py
+#, python-format
+msgid "%(card)s brings them back for you"
+msgstr "%(card)s holt sie für dich zurück"
+
+#: cards/themes.py
+msgid "Makes other tokens again and again"
+msgstr "Erzeugt immer wieder andere Spielsteine"
+
+#: cards/themes.py
+msgid "Doubles tokens"
+msgstr "Verdoppelt Spielsteine"

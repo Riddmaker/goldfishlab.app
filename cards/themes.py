@@ -27,7 +27,17 @@ How a theme is weighed:
 * the fill gives the level: `STRONG`, `MEDIUM` or `HINT` (shown as words,
   never as the number; the number is for "Advanced"). A theme with an
   empty piece is a `HINT` at most: payoffs with nothing to pay off are a
-  leaning, not a plan.
+  leaning, not a plan;
+* an **optional** piece (B-25) only draws lines: it is no part of the fill,
+  the level, the parts shown or an engine. Removal that kills feeds a
+  reanimator of every graveyard, yet a Reanimator deck with little removal
+  is no weaker a plan.
+
+A piece names what a card does and, with `requires`, how: removal that puts
+a creature into a graveyard, not removal that exiles it. Its tags roll up,
+so a broad tag takes in every narrower one; where a narrower one is another
+job (`repeatable-token-generator` takes in Clues and Treasure), the piece
+names the narrow tags instead.
 
 The tags are matched by slug. A slug Scryfall renames stops matching
 silently, so `tests/test_themes.py` checks every slug of the catalogue
@@ -83,8 +93,18 @@ class Piece:
     #: What a card of this piece does, as a clause with ``%(card)s``: the
     #: sentences of a pair and of an engine are made of these (PR 3).
     does: str = ""
+    #: When set, a card must also wear one of these tags (rolled up): how it
+    #: does the job, beside what it does it to ("removal-creature" that
+    #: destroys, not one that exiles).
+    requires: frozenset[str] = frozenset()
+    #: Draws lines only (B-25): an optional piece is no part of the theme's
+    #: fill, level or engine. Removal feeds a reanimator of every graveyard,
+    #: but a Reanimator deck with little removal is no weaker a plan.
+    optional: bool = False
 
     def holds(self, card: "ThemeCard") -> bool:
+        if self.requires and not self.requires & card.tags:
+            return False
         return bool(self.tags & card.tags or self.direct & card.direct
                     or self.mechanics & card.mechanics or self.types & card.types)
 
@@ -107,6 +127,11 @@ class Theme:
     def core(self) -> Piece:
         return self.pieces[0]
 
+    @property
+    def counted(self) -> tuple[Piece, ...]:
+        """The pieces that make the theme: every one but the optional."""
+        return tuple(piece for piece in self.pieces if not piece.optional)
+
     def piece(self, key: str) -> Piece:
         return next(piece for piece in self.pieces if piece.key == key)
 
@@ -118,12 +143,31 @@ class Theme:
         return tuple(self.piece(key) for key in keys)
 
 
-def _p(key, label, need, *, tags=(), direct=(), mechanics=(), types=(), does="") -> Piece:
+def _p(key, label, need, *, tags=(), direct=(), mechanics=(), types=(), does="", requires=(),
+       optional=False) -> Piece:
     return Piece(key, label, need, frozenset(tags), frozenset(direct), frozenset(mechanics),
-                 frozenset(types), does)
+                 frozenset(types), does, frozenset(requires), optional)
 
 
 # --- the pieces many themes share -------------------------------------------------
+
+#: Token tags that make creatures. `repeatable-token-generator` rolls up
+#: Clues, Treasures and Food too, which no anthem grows and no death
+#: trigger counts (B-25); our own `tokens` mechanic is creature tokens only.
+_CREATURE_TOKENS = ("repeatable-creature-tokens", "young-pyromancer-ability")
+
+#: Removal that puts an opponent's creature into a graveyard: destroyed,
+#: burnt, shrunk, sacrificed or fought, not exiled, bounced or tucked (B-25).
+_KILL = _p("kill", gettext_noop("Puts opponents' creatures into the graveyard"), 0,
+           tags=("removal-creature", "sweeper"),
+           requires=("removal-destroy", "removal-burn", "removal-toughness",
+                     "removal-sacrifice", "removal-fight"),
+           does=gettext_noop("%(card)s puts their creatures into the graveyard"),
+           optional=True)
+#: A card that takes back from every graveyard, or an opponent's.
+_GRAVE_THIEF = _p("grave_thief", gettext_noop("Brings back creatures from any graveyard"), 0,
+                  tags=("reanimate-from-any", "reanimate-from-opponent"),
+                  does=gettext_noop("%(card)s brings them back for you"), optional=True)
 
 _SAC_OUTLET = _p("outlet", gettext_noop("Sacrifice outlet"), 3,
                  tags=("repeatable-sacrifice-outlet", "free-sacrifice-outlet"),
@@ -138,8 +182,9 @@ THEMES: tuple[Theme, ...] = (
               does=gettext_noop("%(card)s takes what an opponent owns")),
            _p("outlet", gettext_noop("Sacrifices what it took"), 2,
               tags=("sacrifice-outlet",), mechanics=("sac_outlet",),
-              does=gettext_noop("%(card)s sacrifices what was taken"))),
-          rules=(("thief", "outlet", 1.0),)),
+              does=gettext_noop("%(card)s sacrifices what was taken")),
+           _KILL, _GRAVE_THIEF),
+          rules=(("thief", "outlet", 1.0), ("kill", "grave_thief", 0.7))),
     Theme("aristocrats", gettext_noop("Aristocrats"),
           gettext_noop("Sacrifices its own creatures on purpose, and is paid each time one "
                        "dies."),
@@ -149,20 +194,27 @@ THEMES: tuple[Theme, ...] = (
               does=gettext_noop("%(card)s pays off each death")),
            _SAC_OUTLET,
            _p("fodder", gettext_noop("Makes bodies to sacrifice"), 6,
-              tags=("repeatable-token-generator", "death-trigger-self", "recursion-self"),
+              tags=(*_CREATURE_TOKENS, "death-trigger-self", "recursion-self"),
               mechanics=("tokens",),
               does=gettext_noop("%(card)s gives you bodies to sacrifice"))),
           rules=(("outlet", "payoff", 1.0), ("fodder", "payoff", 0.7))),
     Theme("tokens", gettext_noop("Tokens"),
           gettext_noop("Fills the table with creature tokens and makes them count."),
           (_p("maker", gettext_noop("Makes creature tokens"), 10,
-              tags=("repeatable-token-generator",), mechanics=("tokens",),
+              tags=_CREATURE_TOKENS, mechanics=("tokens",),
               does=gettext_noop("%(card)s makes tokens")),
            _p("payoff", gettext_noop("Gets better with many tokens"), 5,
               tags=("synergy-token", "token-doubler", "token-increaser", "anthem",
                     "keyword-anthem"),
-              does=gettext_noop("%(card)s makes them count"))),
-          rules=(("maker", "payoff", 1.0),)),
+              does=gettext_noop("%(card)s makes them count")),
+           # A doubler doubles every token, Clues and Treasure too.
+           _p("other_maker", gettext_noop("Makes other tokens again and again"), 0,
+              tags=("repeatable-token-generator",),
+              does=gettext_noop("%(card)s makes tokens"), optional=True),
+           _p("doubler", gettext_noop("Doubles tokens"), 0,
+              tags=("token-doubler", "token-increaser"),
+              does=gettext_noop("%(card)s makes them count"), optional=True)),
+          rules=(("maker", "payoff", 1.0), ("other_maker", "doubler", 1.0))),
     Theme("reanimator", gettext_noop("Reanimator"),
           gettext_noop("Puts big creatures into its graveyard on purpose, then brings them "
                        "back cheaply."),
@@ -172,8 +224,9 @@ THEMES: tuple[Theme, ...] = (
            _p("fill", gettext_noop("Fills the graveyard"), 5,
               tags=("mill-self", "discard-outlet", "tutor-to-graveyard", "graveyard-fuel"),
               mechanics=("discard",),
-              does=gettext_noop("%(card)s fills the graveyard"))),
-          rules=(("fill", "reanimate", 1.0),)),
+              does=gettext_noop("%(card)s fills the graveyard")),
+           _KILL, _GRAVE_THIEF),
+          rules=(("fill", "reanimate", 1.0), ("kill", "grave_thief", 0.7))),
     Theme("graveyard", gettext_noop("Graveyard"),
           gettext_noop("Uses its graveyard as a second hand: casts, activates and counts "
                        "what is in it."),
@@ -226,7 +279,8 @@ THEMES: tuple[Theme, ...] = (
                     "alternate-equip-cost"),
               does=gettext_noop("%(card)s grows when dressed up")),
            _p("protect", gettext_noop("Keeps that creature safe"), 5,
-              tags=("protection", "gives-hexproof", "gives-indestructible"),
+              tags=("protects-creature", "protects-all", "gives-hexproof", "gives-indestructible",
+                    "gives-protection", "gives-ward", "gives-shroud"),
               does=gettext_noop("%(card)s keeps it safe"))),
           rules=(("gear", "payoff", 1.0), ("protect", "payoff", 0.5))),
     Theme("lifegain", gettext_noop("Lifegain"),
@@ -250,7 +304,9 @@ THEMES: tuple[Theme, ...] = (
     Theme("enchantments", gettext_noop("Enchantments"),
           gettext_noop("Runs many enchantments and draws or grows from each one."),
           (_p("payoff", gettext_noop("Counts or rewards enchantments"), 5,
-              tags=("synergy-enchantment", "synergy-aura", "synergy-saga"),
+              tags=("synergy-enchantment", "synergy-aura"),
+              # `synergy-saga` rolls up `synergy-historic`: legends and artifacts.
+              direct=("synergy-saga",),
               does=gettext_noop("%(card)s rewards the enchantments")),
            _p("enchantments", gettext_noop("Enchantments"), 20, types=("Enchantment",),
               does=gettext_noop("%(card)s is one more enchantment"))),
@@ -281,7 +337,8 @@ TYPAL_MEMBERS_FULL = 20
 
 #: Every slug the catalogue matches on, for the slug check.
 SLUGS = frozenset(
-    slug for theme in THEMES for piece in theme.pieces for slug in piece.tags | piece.direct)
+    slug for theme in THEMES for piece in theme.pieces
+    for slug in piece.tags | piece.direct | piece.requires)
 
 
 # --- the input --------------------------------------------------------------------
@@ -404,7 +461,7 @@ def _theme(theme: Theme, cards: list[ThemeCard]) -> Found | None:
     parts = [_part(piece.key, piece.label, piece.need,
                    [card for card in cards if card.weight and piece.holds(card)],
                    min(piece.mechanics, default=""))
-             for piece in theme.pieces]
+             for piece in theme.counted]
     if parts[0].count < CORE_MIN:
         return None
     fill = _fill(parts)

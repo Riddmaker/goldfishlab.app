@@ -29,7 +29,8 @@ from decks.models import DeckMark
 PAIRS_SHOWN = 5
 PAIRS_MAX = 30
 
-TAG_SIZES_KEY = "themes:tag-sizes:v1"
+#: v2 (B-25): the catalogue names new tags.
+TAG_SIZES_KEY = "themes:tag-sizes:v2"
 TAG_SIZES_TTL = 24 * 60 * 60
 
 

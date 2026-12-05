@@ -18625,3 +18625,29 @@ msgid ""
 msgstr ""
 "Las %(shown)s más recientes de %(total)s impresiones. Para una más antigua, "
 "elige su expansión arriba."
+
+#: cards/themes.py
+msgid "Puts opponents' creatures into the graveyard"
+msgstr "Manda las criaturas rivales al cementerio"
+
+#: cards/themes.py
+#, python-format
+msgid "%(card)s puts their creatures into the graveyard"
+msgstr "%(card)s manda sus criaturas al cementerio"
+
+#: cards/themes.py
+msgid "Brings back creatures from any graveyard"
+msgstr "Devuelve criaturas de cualquier cementerio"
+
+#: cards/themes.py
+#, python-format
+msgid "%(card)s brings them back for you"
+msgstr "%(card)s las devuelve para ti"
+
+#: cards/themes.py
+msgid "Makes other tokens again and again"
+msgstr "Crea otras fichas una y otra vez"
+
+#: cards/themes.py
+msgid "Doubles tokens"
+msgstr "Duplica las fichas"

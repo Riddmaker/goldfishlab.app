@@ -24,7 +24,7 @@ from django.test.utils import CaptureQueriesContext
 from cards import synergy
 from cards.themes import STRONG
 from decks.models import Deck, DeckMark
-from decks.themes import PAIRS_SHOWN, Reading, deck_reading, merge
+from decks.themes import PAIRS_SHOWN, TAG_SIZES_KEY, Reading, deck_reading, merge
 from tests.test_synergy import client_in, deck, owner  # noqa: F401
 
 SAC, DEATH = "%(card)s sacrifices", "%(card)s pays off each death"
@@ -301,7 +301,7 @@ def test_a_locked_pair_is_stored_with_its_pieces(client_in, deck, monkeypatch): 
 
 @pytest.mark.django_db
 def test_marks_cost_one_query_and_a_missing_card_one_more(client_in, deck):  # noqa: F811
-    cache.delete("themes:tag-sizes:v1")
+    cache.delete(TAG_SIZES_KEY)
     _post(client_in, deck, action="lock", key=_key(deck))
 
     with CaptureQueriesContext(connection) as queries:

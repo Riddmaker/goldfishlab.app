@@ -82,6 +82,10 @@ class Reading:
     pairs_left_out: int = 0
     #: The engines and pairs the owner dismissed, to bring back.
     dismissed: list = field(default_factory=list)
+    #: For each card the lists leave without a pair, its strongest one: the
+    #: network picture draws these too, so no card with a partner looks
+    #: alone (B-25). Not listed on the page.
+    graph_pairs: list = field(default_factory=list)
 
     @property
     def engines_dismissed(self) -> bool:
@@ -114,7 +118,8 @@ def deck_reading(deck, cards=None) -> Reading:
     if not marks:
         return Reading(themes=found, engines=engines, pairs=every[:PAIRS_SHOWN],
                        more_pairs=every[PAIRS_SHOWN:PAIRS_MAX],
-                       pairs_left_out=max(len(every) - PAIRS_MAX, 0))
+                       pairs_left_out=max(len(every) - PAIRS_MAX, 0),
+                       graph_pairs=each_cards_best(every[PAIRS_MAX:], every[:PAIRS_MAX]))
     names = {card.oracle_id: card.name for card in cards}
     away = {str(oracle_id) for mark in marks for oracle_id, _piece in mark.cards} - set(names)
     if away:
@@ -145,13 +150,30 @@ def merge(found, engines, every, marks, names, present) -> Reading:
         (locked if mark.state == synergy.LOCKED else dismissed).append(item)
     said = {mark.key for mark in marks}
     suggested = [pair for pair in every if pair.key not in said]
+    listed = [item for item in locked if item.kind == synergy.PAIR] + suggested[:PAIRS_MAX]
     return Reading(
         themes=found,
         engines=[item for item in locked if item.kind == synergy.ENGINE]
         + [engine for engine in engines if engine.key not in said],
         pairs=[item for item in locked if item.kind == synergy.PAIR] + suggested[:PAIRS_SHOWN],
         more_pairs=suggested[PAIRS_SHOWN:PAIRS_MAX],
-        pairs_left_out=max(len(suggested) - PAIRS_MAX, 0), dismissed=dismissed)
+        pairs_left_out=max(len(suggested) - PAIRS_MAX, 0), dismissed=dismissed,
+        graph_pairs=each_cards_best(suggested[PAIRS_MAX:], listed))
+
+
+def each_cards_best(rest, listed) -> list:
+    """From the pairs beyond the lists (`rest`), the strongest of each card
+    no listed pair names, each pair once, the strongest first. A deck of
+    350 pairs lists 30; without these, a removal spell that feeds the
+    commander would be drawn as a loner, even as a card that could go."""
+    named = {name for pair in listed for name in pair.cards}
+    best = {}
+    for pair in rest:
+        for name in pair.cards:
+            if name not in named and (name not in best or pair.score > best[name].score):
+                best[name] = pair
+    unique = {pair.cards: pair for pair in best.values()}
+    return sorted(unique.values(), key=lambda pair: (-pair.score, pair.first, pair.second))
 
 
 def save_mark(deck, item, state: str):

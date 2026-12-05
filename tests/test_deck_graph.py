@@ -56,7 +56,7 @@ def test_a_pair_is_one_line():
 
 def test_an_engine_is_a_chain_and_a_combo_joins_every_two():
     reading = SimpleNamespace(
-        pairs=[], more_pairs=[],
+        pairs=[], more_pairs=[], graph_pairs=[],
         engines=[SimpleNamespace(cards=("Viscera Seer", "Blood Artist", "Zulaport Cutthroat"))])
     combos = [{"cards": ["Chainer", "Viscera Seer", "Phyrexian Tower"]}]
 
@@ -273,3 +273,24 @@ def test_a_cut_candidate_points_to_what_could_go():
     assert 'href="#strategies"' in html
     assert "graph-node-cut" in html
     assert "1 loner is a cut candidate" in html
+
+
+def test_a_card_the_lists_leave_out_is_drawn_with_its_strongest_pair():
+    # B-25: 350 pairs, 30 listed; a removal spell that feeds the commander
+    # is drawn joined, not as a loner that could go.
+    reading = SimpleNamespace(
+        pairs=[SimpleNamespace(first="Viscera Seer", second="Blood Artist")], more_pairs=[],
+        graph_pairs=[SimpleNamespace(first="Kill Spell", second="Chainer")], engines=[])
+
+    links = graph.links_of(reading, [])
+
+    assert ("Kill Spell", "Chainer", PAIR) in links
+
+
+def test_a_cut_candidate_with_a_line_is_not_marked():
+    # B-25: the cut rule may name a removal spell the picture joins to the
+    # commander; the picture marks only the loners it names.
+    drawn = graph.build(_deck(), [("Viscera Seer", "Blood Artist", PAIR)],
+                        cut_names={"Viscera Seer", "Arcane Signet"})
+
+    assert [node.name for node in drawn.cuts] == ["Arcane Signet"]

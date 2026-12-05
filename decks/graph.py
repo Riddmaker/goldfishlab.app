@@ -100,7 +100,8 @@ class Node:
     commander: bool
     land: bool
     lines: int = 0
-    cut: bool = False
+    #: The cut rule names it (`simulations.cuts`); marked only as a loner.
+    cut_named: bool = False
     near: list = field(default_factory=list)
     x: float = 0.0
     y: float = 0.0
@@ -116,6 +117,12 @@ class Node:
         """A card with no line that could still be worth a look; never a
         land, never the commander."""
         return not self.lines and not self.land and not self.commander
+
+    @property
+    def cut(self) -> bool:
+        """A loner the cut rule names. A card with a line is drawn as one
+        that works with the deck, whatever the rule says (B-25)."""
+        return self.cut_named and self.loner
 
     @property
     def kind(self) -> str:
@@ -197,9 +204,10 @@ def group_of(*, land: bool, in_combo: bool, in_engine: bool, primary: str) -> st
 
 def links_of(reading, combos) -> list[tuple[str, str, str]]:
     """(card, card, kind) for each pair, each engine step and each two
-    cards of a combo. Dismissed entries are not on the page, so not here."""
+    cards of a combo. Dismissed entries are not on the page, so not here.
+    Beyond the listed pairs, each card's strongest one (`graph_pairs`)."""
     links = []
-    for pair in (*reading.pairs, *reading.more_pairs):
+    for pair in (*reading.pairs, *reading.more_pairs, *reading.graph_pairs):
         links.append((pair.first, pair.second, PAIR))
     for engine in reading.engines:
         cards = engine.cards
@@ -243,7 +251,7 @@ def build(spots, links, cut_names=frozenset()) -> "Graph | None":
             continue
         node = Node(key=len(nodes), name=spot.name, shown=spot.shown, group=spot.group,
                     quantity=spot.quantity, commander=spot.commander, land=spot.land,
-                    cut=spot.shown in cut_names or spot.name in cut_names)
+                    cut_named=spot.shown in cut_names or spot.name in cut_names)
         nodes.append(node)
         by_name[spot.name] = node
         by_name.setdefault(spot.shown, node)

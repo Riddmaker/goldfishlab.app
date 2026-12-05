@@ -441,3 +441,30 @@ def test_a_token_doubler_still_doubles_every_token():
 
     assert _linked(cards, "Clues", "Doubler")
     assert _linked(cards, "Maker 0", "Doubler")
+
+
+def test_each_card_the_lists_leave_out_keeps_its_strongest_pair():
+    def pair(first, second, weight):
+        return synergy.Pair("reanimator", first, second, ("", ""), weight, 1.0, 1.0, 1.0,
+                            ((first, "kill"), (second, "grave_thief")))
+    listed = [pair("Listed", "Thief", 1.0)]
+    rest = [pair("Kill", "Thief", 0.5), pair("Kill", "Other Thief", 0.7),
+            pair("Listed", "Other Thief", 0.9), pair("Wipe", "Thief", 0.4)]
+
+    best = deck_themes.each_cards_best(rest, listed)
+
+    assert [(item.first, item.second) for item in best] == [
+        ("Listed", "Other Thief"), ("Kill", "Other Thief"), ("Wipe", "Thief")]
+
+
+def test_a_deck_of_many_pairs_gives_the_picture_every_card():
+    cards = (_many("Payoff", 12, direct=["death-trigger"])
+             + _many("Outlet", 6, tags=["repeatable-sacrifice-outlet"])
+             + _many("Fodder", 12, tags=TOKENS))
+    found = detect(cards)
+    every = synergy.pairs(found, cards, SIZES, TOTAL)
+    assert len(every) > PAIRS_MAX
+
+    extra = deck_themes.each_cards_best(every[PAIRS_MAX:], every[:PAIRS_MAX])
+    drawn = {name for pair in (*every[:PAIRS_MAX], *extra) for name in pair.cards}
+    assert drawn == {card.name for card in cards}

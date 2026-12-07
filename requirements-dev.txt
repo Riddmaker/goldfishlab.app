@@ -9,7 +9,7 @@ pytest-django==4.14.0
 # test database and Redis cache database (goldfishlab/settings/test.py).
 pytest-xdist==3.8.0
 ruff==0.17.6
-djlint==1.54.0
+djlint==1.54.2
 playwright==1.65.2
 # scipy is used ONLY by tests/test_statistics.py (hypergeometric validation).
 # It must never enter the production image: ~90 MB on a 128 MiB cloudlet.

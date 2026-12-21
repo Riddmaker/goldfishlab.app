@@ -7,10 +7,10 @@ pytest==9.2.0
 pytest-django==4.14.0
 # Spreads the suite over the cores (`pytest -n auto`); each worker gets its own
 # test database and Redis cache database (goldfishlab/settings/test.py).
-pytest-xdist==3.8.0
-ruff==0.17.6
-djlint==1.54.0
-playwright==1.65.2
+pytest-xdist==3.9.0
+ruff==0.17.7
+djlint==1.54.8
+playwright==1.66.0
 # scipy is used ONLY by tests/test_statistics.py (hypergeometric validation).
 # It must never enter the production image: ~90 MB on a 128 MiB cloudlet.
 scipy==1.18.1

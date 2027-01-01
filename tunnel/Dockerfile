@@ -14,9 +14,9 @@
 # are pinned by digest; Dependabot raises tag and digest together
 # (.github/dependabot.yml, directory /tunnel).
 
-FROM cloudflare/cloudflared:2026.11.2@sha256:55c7e3e8d89d5e8d20b75a82f3602cbf98e06db406e73e282073cfdc5a9a3af6 AS cloudflared
+FROM cloudflare/cloudflared:2026.12.2@sha256:1984c699f48667554b8249e4f4953bf3d217ec20a9f6974a3770fb79712087e4 AS cloudflared
 
-FROM alpine:3.24@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf
+FROM alpine:3.25@sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e
 COPY --from=cloudflared /usr/local/bin/cloudflared /usr/local/bin/cloudflared
 # The same non-root uid as the official image (distroless `nonroot`).
 USER 65532:65532

@@ -96,7 +96,7 @@ jobs:
           cache-to: type=gha,mode=max
 
       - name: Install cosign
-        uses: sigstore/cosign-installer@v4.1.3
+        uses: sigstore/cosign-installer@v4.1.4
         with:
           # Pinned: cosign 3 changed the signature defaults (protobuf bundle,
           # OCI 1.1 referrers). Signing here and verifying in redeploy.yml must

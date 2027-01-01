@@ -96,7 +96,7 @@ jobs:
           cache-from: type=gha,scope=tunnel
 
       - name: Install cosign
-        uses: sigstore/cosign-installer@v4.1.3
+        uses: sigstore/cosign-installer@v4.1.4
         with:
           # The same version as deploy-prod.yml and redeploy.yml.
           cosign-release: v3.0.6
